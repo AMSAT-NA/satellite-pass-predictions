@@ -168,29 +168,38 @@ function spp_record_tle(array $r, $norad)
 // ---- sync ------------------------------------------------------------------
 
 // Build both files from the feed's records. Returns
-// array(satellites => [name => norad], tle => text, skipped => n).
+// array(satellites => [name => norad], tle => text, skipped => n,
+//       skipped_records => [[name, reason], ...]).
 function spp_feed_build(array $records)
 {
 	$satellites = array();
 	$tle = '';
-	$skipped = 0;
-	foreach ($records as $r) {
+	$skippedRecords = array();
+	foreach ($records as $i => $r) {
 		$name = is_array($r) ? ($r['AMSAT_NAME'] ?? null) : null;
 		$norad = is_array($r) ? ($r['NORAD_CAT_ID'] ?? null) : null;
-		if (!is_string($name) || ($name = trim($name)) === '' || strlen($name) > 64 || preg_match('/[\x00-\x1F\x7F]/', $name)
-			|| !is_int($norad) || $norad <= 0 || isset($satellites[$name])) {
-			++$skipped;
-			continue;
+		$label = is_string($name) ? substr(trim($name), 0, 64) : "record $i";
+		$reason = null;
+		if (!is_string($name) || ($name = trim($name)) === '' || strlen($name) > 64 || preg_match('/[\x00-\x1F\x7F]/', $name))
+			$reason = 'no usable AMSAT_NAME';
+		elseif (!is_int($norad) || $norad <= 0)
+			$reason = 'no NORAD_CAT_ID';
+		elseif (isset($satellites[$name]))
+			$reason = 'repeated name';
+		elseif ($norad > 99999)
+			$reason = 'NORAD_CAT_ID too large for a TLE';
+		if ($reason === null) {
+			$lines = spp_record_tle($r, $norad);
+			if ($lines === null) $reason = 'no usable orbital elements';
 		}
-		$lines = spp_record_tle($r, $norad);
-		if ($lines === null) {
-			++$skipped;
+		if ($reason !== null) {
+			$skippedRecords[] = array($label, $reason);
 			continue;
 		}
 		$satellites[$name] = $norad;
 		$tle .= substr($name, 0, 24) . "\n" . $lines[0] . "\n" . $lines[1] . "\n";
 	}
-	return array('satellites' => $satellites, 'tle' => $tle, 'skipped' => $skipped);
+	return array('satellites' => $satellites, 'tle' => $tle, 'skipped' => count($skippedRecords), 'skipped_records' => $skippedRecords);
 }
 
 function spp_write_atomic($path, $content)
@@ -213,12 +222,13 @@ function spp_write_atomic($path, $content)
 function spp_feed_sync($location = null, $tlePath = PREDICT_TLE, $satPath = SATELLITES_FILE)
 {
 	$location = $location ?? spp_feed_url();
-	$result = array('status' => 'error', 'time' => gmdate('Y-m-d\TH:i:s\Z'), 'satellites' => 0, 'skipped' => 0, 'message' => '');
+	$result = array('status' => 'error', 'time' => gmdate('Y-m-d\TH:i:s\Z'), 'satellites' => 0, 'skipped' => 0, 'skipped_records' => array(), 'message' => '');
 	try {
 		$records = spp_feed_fetch($location);
 		$built = spp_feed_build($records);
 		$result['satellites'] = count($built['satellites']);
 		$result['skipped'] = $built['skipped'];
+		$result['skipped_records'] = array_slice($built['skipped_records'], 0, 50);
 		if (count($built['satellites']) < SPP_FEED_MIN_RECORDS)
 			throw new SppFeedException('Only ' . count($built['satellites']) . ' of ' . count($records)
 				. ' feed records have a name, a NORAD number and orbital elements (need ' . SPP_FEED_MIN_RECORDS . ').');

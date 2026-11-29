@@ -170,6 +170,7 @@ $allOk = true;
 for ($i = 0; $i + 2 < count($tle); $i += 3)
 	$allOk = $allOk && tle_ok($tle[$i + 1], 1) && tle_ok($tle[$i + 2], 2) && substr($tle[$i + 1], 2, 5) === substr($tle[$i + 2], 2, 5);
 check('sync: every TLE line is 69 characters with a valid checksum', $allOk);
+check('sync: skipped records are named with a reason', ($res['skipped_records'] ?? null) === array(array('LILIUM-4', 'no NORAD_CAT_ID'), array('NOELEMENTS-1', 'no usable orbital elements'), array('AO-07', 'repeated name')), json_encode($res['skipped_records'] ?? null));
 check('sync: status file for health.php', (json_decode((string)@file_get_contents("$sd/sync-status.json"), true)['status'] ?? '') === 'ok');
 
 $before = md5_file("$sd/predict.tle") . md5_file("$sd/satellites.json");

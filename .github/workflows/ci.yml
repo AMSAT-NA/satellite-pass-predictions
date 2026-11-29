@@ -71,7 +71,16 @@ jobs:
             php api/v1/docker/bin/feed-sync.php | tee /tmp/feed/result.json
           php -r '$r = json_decode(file_get_contents("/tmp/feed/result.json"), true)["feed_sync"];
             if ($r["status"] !== "ok") { echo "::error title=check-feed::", $r["message"], "\n"; exit(1); }
-            echo "OK: ", $r["satellites"], " satellites with elements, ", $r["skipped"], " records skipped\n";'
+            echo "OK: ", $r["satellites"], " satellites with elements, ", $r["skipped"], " records skipped\n";
+            foreach ($r["skipped_records"] as [$n, $why]) echo "  skipped: $n ($why)\n";
+            // Compared with the list dallas190 serves today (objects.php, Nov 2026)
+            $feed = json_decode(file_get_contents("/tmp/feed/satellites.json"), true);
+            $old = json_decode(file_get_contents("tests/fixtures/satellites.json"), true);
+            $only = fn($a, $b) => array_diff_key($a, $b);
+            echo "In the feed, not on dallas190 (", count($only($feed, $old)), "): ", implode(", ", array_keys($only($feed, $old))), "\n";
+            echo "On dallas190, not in the feed (", count($only($old, $feed)), "): ", implode(", ", array_keys($only($old, $feed))), "\n";
+            $moved = array_filter(array_intersect_key($feed, $old), fn($id, $n) => $old[$n] !== $id, ARRAY_FILTER_USE_BOTH);
+            foreach ($moved as $n => $id) echo "  NORAD number differs: $n feed $id, dallas190 {$old[$n]}\n";'
 
   tests:
     needs: php-version
