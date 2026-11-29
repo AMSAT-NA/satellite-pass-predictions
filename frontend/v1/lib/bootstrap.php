@@ -14,7 +14,7 @@ function spp_env($name, $default)
 }
 
 // Where this container reaches the API (inside the compose network).
-define('API_INTERNAL_URL', rtrim(spp_env('API_INTERNAL_URL', 'http://api/track/api/v1'), '/'));
+define('API_INTERNAL_URL', rtrim(spp_env('API_INTERNAL_URL', 'http://api/api/v1'), '/'));
 // Link for "full featured tracking software".
 define('STORE_URL', spp_env('STORE_URL', 'https://www.amsat.org'));
 // Domain for the saved-location cookie; empty means this host only.
@@ -95,7 +95,11 @@ function spp_api($endpoint, array $query = array(), &$status = null)
 	)));
 	$body = @file_get_contents($url, false, $ctx);
 	$status = 0;
-	if (isset($http_response_header[0]) && preg_match('#^HTTP/\S+\s+(\d{3})#', $http_response_header[0], $m))
+	// http_get_last_response_headers() is PHP 8.4+; $http_response_header is deprecated from 8.5.
+	$headers = function_exists('http_get_last_response_headers')
+		? (http_get_last_response_headers() ?? array())
+		: ($http_response_header ?? array());
+	if (isset($headers[0]) && preg_match('#^HTTP/\S+\s+(\d{3})#', $headers[0], $m))
 		$status = (int)$m[1];
 	if ($body === false || $status === 0) return null;
 	$data = json_decode($body, true);

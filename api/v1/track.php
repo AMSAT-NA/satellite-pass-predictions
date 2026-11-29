@@ -1,5 +1,5 @@
 <?php
-// GET /track/api/v1/track.php?object=<name>[&minutes=1..1800]
+// GET /api/v1/track.php?object=<name>[&minutes=1..1800]
 // Sub-satellite points from now, one per minute (default 180 minutes).
 // See docs/api.md.
 

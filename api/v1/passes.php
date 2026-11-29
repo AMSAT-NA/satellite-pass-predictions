@@ -1,5 +1,5 @@
 <?php
-// GET /track/api/v1/passes.php
+// GET /api/v1/passes.php
 //   ?objects                                  satellite list (name -> NORAD number)
 //   ?object=<name>&location=<grid>             next passes over a Maidenhead locator
 //   ?object=<name>&lat=<deg>&lon=<deg>[&alt=<m>]  next passes over a point (east-positive lon)

@@ -1,4 +1,4 @@
-# Frontend image: serves /track/ (pass predictions and the tracking map).
+# Frontend image: serves / (pass predictions and the tracking map).
 # Reads all data from the API at API_INTERNAL_URL; no predict here.
 # Built and pushed to ACR by .github/workflows/cd.yml.
 FROM php:8.6-apache
@@ -8,7 +8,8 @@ FROM php:8.6-apache
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 COPY docker/apache.conf /etc/apache2/conf-enabled/satellite-pass-predictions.conf
-COPY . /var/www/html/track/
+COPY . /var/www/html/
+RUN rm -rf /var/www/html/Dockerfile /var/www/html/.dockerignore /var/www/html/docker /var/www/html/index.html
 
 HEALTHCHECK --interval=60s --timeout=5s --start-period=10s \
-  CMD php -r 'exit(@file_get_contents("http://127.0.0.1/track/assets/style.css") === false ? 1 : 0);'
+  CMD php -r 'exit(@file_get_contents("http://127.0.0.1/assets/style.css") === false ? 1 : 0);'

@@ -1,6 +1,6 @@
 # Satellite pass predictions API, v1
 
-Base URL: `https://www.amsat.org/track/api/v1/`
+Base URL: `https://<sub-domain>/api/v1/`. The sub-domain is still to be chosen. Until the cutover the API is at `https://www.amsat.org/track/api/v1/`; after it, Cloudflare redirects `www.amsat.org/track/*` to the new host without the `/track` prefix, so `…/track/api/v1/passes.php?…` keeps working.
 
 All endpoints are `GET` (`POST` form fields work too). No authentication. Responses are JSON unless noted. Times are UTC, ISO 8601 (`2026-11-29T14:05:00Z`). Angles are degrees.
 
@@ -12,7 +12,7 @@ All endpoints are `GET` (`POST` form fields work too). No authentication. Respon
 | [`health.php`](#health) | Engine and data status |
 | [`index.php`](#usage-text) | Plain-text usage summary |
 
-Predictions come from KD2BD's PREDICT using AMSAT's current Keplerian elements. They are for planning contacts, not precise scientific analysis.
+Predictions come from KD2BD's PREDICT using elements from the AMSAT GP feed, refreshed twice a day. They are for planning contacts, not precise scientific analysis.
 
 ---
 
@@ -127,7 +127,8 @@ GET health.php
   "status": "ok",
   "predict": true,
   "tle": {"readable": true, "updated": "2026-11-29T12:18:00Z", "age_hours": 1.7},
-  "satellites": 96,
+  "satellites": 94,
+  "feed_sync": {"status": "ok", "time": "2026-11-29T12:41:02Z", "satellites": 94, "skipped": 2, "message": ""},
   "version": "3f1c2ab…"
 }
 ```
@@ -138,11 +139,11 @@ GET health.php
 | `stale` | 200 | Working, but the Keplerian elements are older than the configured limit (default 72 hours) |
 | `down` | 503 | The engine, the elements file or the satellite list is missing |
 
-`version` is the deployed git commit.
+`feed_sync` is the last refresh of the satellite list and elements from the AMSAT GP feed: `ok`, or `aborted` with the reason in `message`. An aborted run keeps the previous files. It's `null` before the first run. `version` is the deployed git commit.
 
 ## Usage text
 
-`index.php` (and `/track/api/`) returns a plain-text summary of the endpoints above.
+`index.php` (and `/api/`) returns a plain-text summary of the endpoints above.
 
 ---
 

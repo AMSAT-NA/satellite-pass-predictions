@@ -1,49 +1,71 @@
 # satellite-pass-predictions
 
-AMSAT Online Satellite Pass Predictions Tool: the pages at <https://www.amsat.org/track/> that list upcoming passes for a location, draw a satellite's current ground track, and serve a JSON API.
+AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>.
 
-> **Status:** restructured to run as two containers, following [satellite-status](https://github.com/AMSAT-NA/satellite-status). Not deployed from this repo yet. The live site still runs the pre-restructure code on dallas190. What's left is in the [to-do list](#to-do-dockerized-deployment-on-azure193); the main blocker is the predict engine source.
+> **Status:** restructured to run as two containers, following [satellite-status](https://github.com/AMSAT-NA/satellite-status). Not deployed from this repo yet; the live site still runs the old code on dallas190. What's left is in the [to-do list](#to-do-dockerized-deployment-on-azure193); the main blocker is the predict engine source.
 
 ## Repository structure
 
 | Path | What it is |
 |---|---|
-| `frontend/v1/` | Pages served at `/track/`: `index.php` (pass prediction form and results), `satloc.php` (tracking map), `lang/` (English and Spanish text), `assets/` (map image, JavaScript, CSS), `lib/bootstrap.php` (config, input checks, API client, layout). Never runs predict; reads everything from the API |
-| `api/v1/` | API served at `/track/api/v1/`: `passes.php`, `track.php`, `health.php`, `index.php`. `lib/` holds the only code that runs predict (`predict.php` via `spp_run()` in `input.php`); `data/satellites.json` is the default satellite list |
+| `frontend/v1/` | Pages served at `/`: `index.php` (pass prediction form and results), `satloc.php` (tracking map), `lang/` (English and Spanish text), `assets/` (map image, JavaScript, CSS), `lib/bootstrap.php` (config, input checks, API client, layout). Never runs predict; reads everything from the API |
+| `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`, `index.php`. `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
+| `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
 | `docs/api.md` | [API documentation](docs/api.md) |
-| `tests/` | Test suite and the stand-in predict (`fixtures/fake-predict`) |
+| `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
 | `docker-compose.yml` | Local development stack |
 | `deploy/docker-compose.yml` | Production stack for azure193, shipped by CD |
 | `.github/workflows/` | `cd.yml` (runs `ci.yml`, then deploys from main) |
 
+## Satellite list and elements
+
+The API container keeps both files predict needs current from the **AMSAT GP feed**. That's the feed satellite-status reads its NORAD numbers from, at the address in the `GPDATA_FEED_URL` repository variable. The sync:
+- runs at container start and then twice a day (supercronic, `api/v1/docker/crontab`)
+- reads each record's name (`AMSAT_NAME`), NORAD number and orbital elements, given either as OMM fields or as `TLE_LINE1`/`TLE_LINE2`
+- writes `/data/satellites.json` and `/data/predict.tle` into the container's data volume
+- skips records without a NORAD number or without elements
+- validates the whole feed before writing, and if the feed is unusable keeps the current files
+
+`health.php` reports the last run, and `stale` once the elements are older than `TLE_MAX_AGE_HOURS`. To run it by hand: `docker compose exec api php /opt/satellite-pass-predictions/bin/feed-sync.php`.
+
+This replaces tlemgr's TLE job and its generated `objects.php` on dallas190.
+
 ## Configuration
 
-Environment variables, all optional. See `.env.example`.
+Environment variables. See `.env.example`.
 
 | Variable | Container | Default | Meaning |
 |---|---|---|---|
+| `GPDATA_FEED_URL` | api | — | **Required.** AMSAT GP feed (`https://`, or a local file for tests). Same value as satellite-status's repository variable |
+| `FEED_SCHEDULER` | api | `on` | `off` skips the sync at start and the schedule |
 | `PREDICT_BIN` | api | `/usr/local/bin/predict-ptw` | AMSAT build of PREDICT that accepts the observer location inline (`-q '!name,lat,lon,alt'`) |
-| `PREDICT_TLE` | api | `/data/predict.tle` | Keplerian elements predict reads |
-| `SATELLITES_FILE` | api | `api/v1/data/satellites.json` | Satellite name → NORAD number (JSON object) |
+| `PREDICT_TLE` | api | `/data/predict.tle` | Elements file predict reads; written by the sync |
+| `SATELLITES_FILE` | api | `/data/satellites.json` | Satellite name → NORAD number; written by the sync |
 | `PREDICT_TIMEOUT` | api | `2` | Seconds before a predict run is killed |
 | `TLE_MAX_AGE_HOURS` | api | `72` | Elements older than this make `health.php` report `stale` |
-| `API_INTERNAL_URL` | frontend | `http://api/track/api/v1` | Where the frontend reaches the API |
+| `API_INTERNAL_URL` | frontend | `http://api/api/v1` | Where the frontend reaches the API |
 | `STORE_URL` | frontend | `https://www.amsat.org` | "Full featured tracking software" link |
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
-| `PUBLIC_HOST` | deploy | — | The app's sub-domain; Traefik routes `/track` and `/track/api` on it |
+| `PUBLIC_HOST` | deploy | — | The app's sub-domain. Traefik sends `/api/` to the API and everything else to the frontend |
 | `APP_COMMIT_SHA` | api | `dev` | Set by CD; reported by `health.php` |
 
 ## Local development
 
 ```bash
 docker compose up --build
-# pages: http://localhost:8080/track/    API: http://localhost:8081/track/api/v1/
+# pages: http://localhost:8080/    API: http://localhost:8081/api/v1/
 ```
 
-The local stack mounts the stand-in predict from `tests/fixtures/`, so results are canned (every satellite has the same 4-minute pass), not real orbits.
+The local stack uses the stand-in predict and the fixture feed from `tests/fixtures/`, so results are canned (every satellite has the same 4-minute pass), not real orbits. `GPDATA_FEED_URL=https://… docker compose up` syncs from the real feed instead.
 
-Without Docker: `PREDICT_BIN=$PWD/tests/fixtures/fake-predict PREDICT_TLE=$PWD/tests/fixtures/predict.tle API_INTERNAL_URL=http://127.0.0.1:8081/track/api/v1 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8081 tests/router.php`
+Without Docker, using the fixture satellite list:
+
+```bash
+PREDICT_BIN=$PWD/tests/fixtures/fake-predict PREDICT_TLE=$PWD/tests/fixtures/predict.tle \
+SATELLITES_FILE=$PWD/tests/fixtures/satellites.json API_INTERNAL_URL=http://127.0.0.1:8081/api/v1 \
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8081 tests/router.php
+```
 
 ## Testing
 
@@ -55,47 +77,50 @@ Starts both apps under PHP's built-in server with the stand-in predict and check
 - the API's responses and errors
 - the arguments predict receives
 - rejection of injection attempts
+- the feed sync: OMM to TLE conversion against a reference TLE, checksums, skipped records, aborted runs leaving files untouched
 - the prediction page, the tracking map and the saved-location cookie
-- that `lib/`, `data/` and `lang/` are never served
+- that `lib/`, `lang/` and `docker/` are never served
 
 Needs PHP 8 with the default extensions, plus GNU `timeout` and `date`.
 
 CI runs on every push and pull request:
 - PHP lint, plus a ban on `extract()` and on running programs outside `spp_run()`
 - the tests
-- a Docker build of both images and a smoke test of them running together
+- a check that the live feed at `GPDATA_FEED_URL` passes the sync, once that variable is set
+- a Docker build of both images and a smoke test of them running together, with the feed sync running in the API container
 
 ## To do: dockerized deployment on azure193
 
-Done in the restructure (#2):
+Scope is deliberately limited to running the app in containers with CI/CD. The satellite-status v2 frontend is expected to take over pass prediction and tracking, so this app may be retired after that.
 
-- [x] `frontend/v1` + `api/v1` layout; `track/` prefix removed; one engine wrapper; dead code removed
-- [x] All paths and settings from environment variables
-- [x] Satellite list is JSON data, not generated PHP
+Done (#2):
+
+- [x] `frontend/v1` + `api/v1` layout. No `/track` prefix: pages at `/`, API at `/api/v1/`
+- [x] One engine wrapper; dead code removed; all paths and settings from environment variables
+- [x] Satellite list and elements synced from the AMSAT GP feed, like satellite-status (replaces tlemgr's job and `objects.php`)
 - [x] Site templates (`paths.inc`, `lib/head.inc`, `lib/foot.inc`) and the missing map and grid-square JavaScript replaced with code in this repo
-- [x] API documented ([docs/api.md](docs/api.md)); `lat`/`lon`/`alt`/`count`, `LOS_time`, `track.php` and `health.php` added
+- [x] API documented ([docs/api.md](docs/api.md))
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow (switched off)
 
-Remaining, in order. Scope is deliberately limited to containerizing the app with CI/CD: the satellite-status v2 frontend is expected to take over pass prediction and tracking, so this app may be retired after that.
+Remaining, in order:
 
 1. **predict engine** (blocked on the source from jfitzgerald)
    - [ ] Add the ptw source under `predict/`, with its GPL notices
    - [ ] Find out how `predict-ptw7` (used by the old API) and `predict-ptw8` (used by the old pages) differ, and settle on one build
-   - [ ] Build it in a stage of `api/v1/Dockerfile` and install it as `/usr/local/bin/predict-ptw`. Check what it needs in `~/.predict/`
+   - [ ] Build it in a stage of `api/v1/Dockerfile` and install it as `/usr/local/bin/predict-ptw`. Check what it needs in `~/.predict/`, and whether it has stock PREDICT's 24-satellite limit for the elements file
    - [ ] Check the container's predictions against dallas190's for the same satellites, location and time
-2. **Keplerian elements and satellite list on azure193**
-   - [ ] Find out how tlemgr's `daily_update` builds `/var/amsat/tle/predict.tle` and `objects.php` on dallas190
-   - [ ] Keep `/opt/services/satellite-pass-predictions/data/predict.tle` current on azure193 (a scheduled fetch, or a sync container in the compose file). `health.php` reports `stale` when it falls behind
-   - [ ] Have the job write `satellites.json` instead of `objects.php`, put it in the same `data/` folder and set `SATELLITES_FILE=/data/satellites.json`
+2. **GP feed**
+   - [ ] Set the `GPDATA_FEED_URL` repository variable (same value as satellite-status). CI's `check-feed` job then confirms the feed includes orbital elements; satellite-status only reads names and NORAD numbers from it
+   - [ ] Compare the synced satellite list with dallas190's `objects.php`
 3. **GitHub and Azure setup** (same names as satellite-status)
    - [ ] Add a federated credential for this repository's `main` branch to the ACR app registration (OIDC)
    - [ ] Repository variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, `PUBLIC_HOST`, `STORE_URL`, `COOKIE_DOMAIN`
    - [ ] Repository secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
    - [ ] Set `DEPLOY_ENABLED=true` once items 1 and 2 are done
 4. **Sub-domain and redirect** (the app gets its own host name, like `status.amsat.org`)
-   - [ ] Choose the sub-domain (being decided by the IT team) and set it as `PUBLIC_HOST`. The app keeps its `/track/...` paths on the new host
+   - [ ] Choose the sub-domain (being decided by the IT team) and set it as `PUBLIC_HOST`
    - [ ] Add the DNS record to azure193 in amsat-it-infra's Terraform, as for `status.amsat.org`
-   - [ ] Cloudflare redirect `www.amsat.org/track/*` → `https://<sub-domain>/track/*`, keeping the path and query string, so old links and API clients keep working
+   - [ ] Cloudflare redirect `www.amsat.org/track/*` → `https://<sub-domain>/*`, dropping `/track` and keeping the rest of the path and the query string. Old links and API clients keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
 5. **Cutover**
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
    - [ ] Add the Cloudflare redirect, watch for a few days, then disable `/track` on dallas190

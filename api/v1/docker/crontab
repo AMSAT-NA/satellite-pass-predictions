@@ -1,0 +1,6 @@
+# Scheduled jobs for the API container, run by supercronic (see Dockerfile
+# and docker-entrypoint.sh). Times are UTC.
+#
+# Satellite list and Keplerian elements from the AMSAT GP feed, twice a
+# day (dallas190's TLE job ran at 00:18 and 12:18).
+41 0,12 * * * php /opt/satellite-pass-predictions/bin/feed-sync.php

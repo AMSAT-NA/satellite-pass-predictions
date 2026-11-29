@@ -15,11 +15,12 @@ function spp_env($name, $default)
 // (-q '!name,lat,lon,alt'). Stock predict does not.
 define('PREDICT_BIN', spp_env('PREDICT_BIN', '/usr/local/bin/predict-ptw'));
 
-// Two-line elements predict reads (-t).
+// Two-line elements predict reads (-t). Written by the feed sync.
 define('PREDICT_TLE', spp_env('PREDICT_TLE', '/data/predict.tle'));
 
-// Satellite name -> NORAD catalogue number, as JSON.
-define('SATELLITES_FILE', spp_env('SATELLITES_FILE', __DIR__ . '/../data/satellites.json'));
+// Satellite name -> NORAD catalogue number, as JSON. Written with
+// PREDICT_TLE by the feed sync (lib/gpfeed.php) from GPDATA_FEED_URL.
+define('SATELLITES_FILE', spp_env('SATELLITES_FILE', '/data/satellites.json'));
 
 // Seconds before a predict run is killed (predict sometimes spins at 100% CPU).
 define('PREDICT_TIMEOUT', (int)spp_env('PREDICT_TIMEOUT', '2'));

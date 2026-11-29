@@ -7,8 +7,8 @@ $base = getenv('TEST_BASE_URL');
 $work = getenv('TEST_WORK');
 $log = getenv('FAKE_PREDICT_LOG');
 $mode = getenv('FAKE_PREDICT_MODE');
-$api = "$base/track/api/v1";
-$web = "$base/track";
+$api = "$base/api/v1";
+$web = "$base";
 
 $failures = 0;
 $count = 0;
@@ -33,8 +33,11 @@ function req($url, array $post = null, array $cookies = array())
 		$opts['content'] = http_build_query($post);
 	}
 	$body = file_get_contents($url, false, stream_context_create(array('http' => $opts)));
-	preg_match('#^HTTP/\S+\s+(\d{3})#', $http_response_header[0] ?? '', $m);
-	return array((int)($m[1] ?? 0), $http_response_header ?? array(), $body);
+	$headers = function_exists('http_get_last_response_headers')
+		? (http_get_last_response_headers() ?? array())
+		: ($http_response_header ?? array());
+	preg_match('#^HTTP/\S+\s+(\d{3})#', $headers[0] ?? '', $m);
+	return array((int)($m[1] ?? 0), $headers, $body);
 }
 
 function calls()
@@ -124,12 +127,73 @@ touch(getenv('PREDICT_TLE'));
 $down = shell_exec('cd ' . escapeshellarg(dirname(__DIR__) . '/api/v1') . ' && PREDICT_BIN=/nonexistent php -r ' . escapeshellarg('include "health.php";') . ' 2>/dev/null');
 check('health: down when predict is missing', (json_decode((string)$down, true)['status'] ?? '') === 'down', (string)$down);
 
-foreach (array('lib/predict.php', 'lib/config.php', 'data/satellites.json') as $f) {
+foreach (array('lib/predict.php', 'lib/config.php', 'lib/gpfeed.php', 'docker/bin/feed-sync.php', 'docker/crontab') as $f) {
 	[$s] = req("$api/$f");
 	check("api/$f not served", $s === 404, "status $s");
 }
 [$s, , $b] = req("$api/");
 check('api index lists endpoints', $s === 200 && strpos($b, 'track.php') !== false);
+
+echo "\nFeed sync (GP feed -> satellites.json + predict.tle)\n";
+
+// Runs the real CLI job with its own environment; returns [exit code, JSON result].
+function sync_run($feed, $dir)
+{
+	$job = dirname(__DIR__) . '/api/v1/docker/bin/feed-sync.php';
+	$env = 'GPDATA_FEED_URL=' . escapeshellarg($feed) . ' PREDICT_TLE=' . escapeshellarg("$dir/predict.tle")
+		. ' SATELLITES_FILE=' . escapeshellarg("$dir/satellites.json");
+	exec("$env php " . escapeshellarg($job) . ' 2>&1', $out, $code);
+	$res = json_decode(implode("\n", $out), true);
+	return array($code, $res['feed_sync'] ?? null);
+}
+function tle_ok($line, $n)
+{
+	$sum = 0;
+	foreach (str_split(substr($line, 0, 68)) as $c) $sum += ctype_digit($c) ? (int)$c : ($c === '-' ? 1 : 0);
+	return strlen($line) === 69 && $line[0] === (string)$n && (int)$line[68] === $sum % 10;
+}
+
+$sd = "$work/sync";
+mkdir($sd);
+$feed = dirname(__DIR__) . '/tests/fixtures/gp-feed.json';
+[$code, $res] = sync_run($feed, $sd);
+check('sync: ok, 24 satellites, 3 skipped', $code === 0 && ($res['status'] ?? '') === 'ok' && $res['satellites'] === 24 && $res['skipped'] === 3, json_encode($res));
+$list = json_decode((string)@file_get_contents("$sd/satellites.json"), true);
+check('sync: satellites.json maps names to NORAD numbers', ($list['ISS'] ?? null) === 25544 && count($list) === 24 && !isset($list['LILIUM-4']) && !isset($list['NOELEMENTS-1']));
+$tle = file("$sd/predict.tle", FILE_IGNORE_NEW_LINES);
+check('sync: predict.tle has 3 lines per satellite', count($tle) === 72);
+check('sync: ISS elements match the reference TLE exactly',
+	($tle[0] ?? '') === 'ISS'
+	&& ($tle[1] ?? '') === '1 25544U 98067A   08264.51782528 -.00002182  00000-0 -11606-4 0  2927'
+	&& ($tle[2] ?? '') === '2 25544  51.6416 247.4627 0006703 130.5360 325.0288 15.72125391563537', implode("\n", array_slice($tle, 0, 3)));
+$allOk = true;
+for ($i = 0; $i + 2 < count($tle); $i += 3)
+	$allOk = $allOk && tle_ok($tle[$i + 1], 1) && tle_ok($tle[$i + 2], 2) && substr($tle[$i + 1], 2, 5) === substr($tle[$i + 2], 2, 5);
+check('sync: every TLE line is 69 characters with a valid checksum', $allOk);
+check('sync: status file for health.php', (json_decode((string)@file_get_contents("$sd/sync-status.json"), true)['status'] ?? '') === 'ok');
+
+$before = md5_file("$sd/predict.tle") . md5_file("$sd/satellites.json");
+file_put_contents("$work/small-feed.json", json_encode(array_slice(json_decode(file_get_contents($feed), true), 0, 5)));
+[$code, $res] = sync_run("$work/small-feed.json", $sd);
+check('sync: too few usable records aborts', $code === 2 && ($res['status'] ?? '') === 'aborted', json_encode($res));
+file_put_contents("$work/names-only.json", json_encode(array_map(fn($r) => array_intersect_key($r, array('AMSAT_NAME' => 1, 'NORAD_CAT_ID' => 1)), json_decode(file_get_contents($feed), true))));
+[$code, $res] = sync_run("$work/names-only.json", $sd);
+check('sync: a feed without orbital elements aborts with a clear message', $code === 2 && strpos($res['message'] ?? '', 'orbital elements') !== false, json_encode($res));
+file_put_contents("$work/bad.json", '{"not": "a list"}');
+[$code, $res] = sync_run("$work/bad.json", $sd);
+check('sync: not a JSON list aborts', $code === 2 && strpos($res['message'] ?? '', 'JSON list') !== false, json_encode($res));
+[$code, $res] = sync_run('http://example.com/feed.json', $sd);
+check('sync: plain http:// refused', $code === 2 && strpos($res['message'] ?? '', 'https://') !== false, json_encode($res));
+[$code, $res] = sync_run('', $sd);
+check('sync: unset GPDATA_FEED_URL aborts', $code === 2 && strpos($res['message'] ?? '', 'not set') !== false, json_encode($res));
+check('sync: aborted runs leave the current files untouched', md5_file("$sd/predict.tle") . md5_file("$sd/satellites.json") === $before);
+check('sync: aborted run recorded for health.php', (json_decode((string)@file_get_contents("$sd/sync-status.json"), true)['status'] ?? '') === 'aborted');
+
+$tles = shell_exec('cd ' . escapeshellarg(dirname(__DIR__) . '/api/v1') . ' && PREDICT_TLE=' . escapeshellarg("$sd/predict.tle")
+	. ' SATELLITES_FILE=' . escapeshellarg("$sd/satellites.json") . ' PREDICT_BIN=' . escapeshellarg(getenv('PREDICT_BIN'))
+	. ' php -r ' . escapeshellarg('include "health.php";') . ' 2>/dev/null');
+$h = json_decode((string)$tles, true);
+check('health reports the last sync', ($h['feed_sync']['status'] ?? '') === 'aborted' && $h['satellites'] === 24, (string)$tles);
 
 echo "\nFrontend\n";
 

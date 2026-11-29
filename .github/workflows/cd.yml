@@ -87,9 +87,9 @@ jobs:
         run: |
           cat > /tmp/spp.env <<'ENVEOF'
           PUBLIC_HOST=${{ vars.PUBLIC_HOST }}
+          GPDATA_FEED_URL=${{ vars.GPDATA_FEED_URL }}
           STORE_URL=${{ vars.STORE_URL }}
           COOKIE_DOMAIN=${{ vars.COOKIE_DOMAIN }}
-          PREDICT_TLE=/data/predict.tle
           APP_COMMIT_SHA=${{ github.sha }}
           ENVEOF
           chmod 600 /tmp/spp.env
@@ -97,7 +97,7 @@ jobs:
       - name: Ship compose file and .env
         run: |
           ssh -i ~/.ssh/deploy_key "${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}" \
-            'mkdir -p /opt/services/satellite-pass-predictions/data'
+            'mkdir -p /opt/services/satellite-pass-predictions'
           scp -i ~/.ssh/deploy_key deploy/docker-compose.yml \
             "${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}:/opt/services/satellite-pass-predictions/docker-compose.yml"
           scp -i ~/.ssh/deploy_key /tmp/spp.env \
@@ -116,6 +116,6 @@ jobs:
 
       - name: Check the deployed API
         run: |
-          BODY=$(curl -sf --retry 12 --retry-delay 5 --retry-all-errors "https://${{ vars.PUBLIC_HOST }}/track/api/v1/health.php")
+          BODY=$(curl -sf --retry 12 --retry-delay 5 --retry-all-errors "https://${{ vars.PUBLIC_HOST }}/api/v1/health.php")
           echo "$BODY"
           echo "$BODY" | jq -e --arg sha "${{ github.sha }}" '.version == $sha and (.status == "ok" or .status == "stale")'

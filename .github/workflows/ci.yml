@@ -48,6 +48,31 @@ jobs:
             echo "::error title=lint::run programs only through spp_run() in api/v1/lib/input.php"; exit 1
           fi
 
+  # The real GP feed: GPDATA_FEED_URL (repository variable, shared with
+  # satellite-status) must serve a feed the sync accepts -- including
+  # orbital elements, which satellite-status doesn't need. Skipped with a
+  # warning until the variable is set.
+  check-feed:
+    needs: php-version
+    runs-on: ubuntu-latest
+    container: php:${{ needs.php-version.outputs.php }}-cli
+    env:
+      GPDATA_FEED_URL: ${{ vars.GPDATA_FEED_URL }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: GPDATA_FEED_URL serves a usable feed
+        run: |
+          if [ -z "$GPDATA_FEED_URL" ]; then
+            echo "::warning title=check-feed::GPDATA_FEED_URL is not set; skipping the live feed check"
+            exit 0
+          fi
+          mkdir -p /tmp/feed
+          PREDICT_TLE=/tmp/feed/predict.tle SATELLITES_FILE=/tmp/feed/satellites.json \
+            php api/v1/docker/bin/feed-sync.php | tee /tmp/feed/result.json
+          php -r '$r = json_decode(file_get_contents("/tmp/feed/result.json"), true)["feed_sync"];
+            if ($r["status"] !== "ok") { echo "::error title=check-feed::", $r["message"], "\n"; exit(1); }
+            echo "OK: ", $r["satellites"], " satellites with elements, ", $r["skipped"], " records skipped\n";'
+
   tests:
     needs: php-version
     runs-on: ubuntu-latest
@@ -88,24 +113,30 @@ jobs:
       - name: Smoke test the images
         run: |
           docker network create spp
+          # Real entrypoint: the feed sync fills /data from the fixture feed
+          # before the API reports healthy.
           docker run -d --name api --network spp -p 8081:80 \
+            -e GPDATA_FEED_URL=/fixtures/gp-feed.json \
             -v "$PWD/tests/fixtures/fake-predict:/usr/local/bin/predict-ptw:ro" \
-            -v "$PWD/tests/fixtures/predict.tle:/data/predict.tle:ro" \
+            -v "$PWD/tests/fixtures/gp-feed.json:/fixtures/gp-feed.json:ro" \
             satellite-pass-predictions-api:ci
           docker run -d --name frontend --network spp -p 8080:80 \
-            -e API_INTERNAL_URL=http://api/track/api/v1 \
+            -e API_INTERNAL_URL=http://api/api/v1 \
             satellite-pass-predictions-frontend:ci
-          for i in $(seq 30); do curl -sf http://127.0.0.1:8081/track/api/v1/health.php >/dev/null && break; sleep 1; done
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8081/api/v1/health.php >/dev/null && break; sleep 1; done
           set -x
-          curl -sf http://127.0.0.1:8081/track/api/v1/health.php | jq -e '.status == "ok" or .status == "stale"'
-          curl -sf 'http://127.0.0.1:8081/track/api/v1/passes.php?location=FN42&object=ISS' | jq -e 'length == 10'
-          curl -sf 'http://127.0.0.1:8081/track/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/track/api/v1/lib/config.php)" = 403
-          curl -sf http://127.0.0.1:8080/track/ | grep -q '<option value="ISS"'
-          curl -sf -X POST http://127.0.0.1:8080/track/index.php \
+          curl -sf http://127.0.0.1:8081/api/v1/health.php | jq -e '.status == "ok" and .feed_sync.status == "ok" and .satellites == 24'
+          docker top api -eo user,args | grep -E '^www-data +supercronic' >/dev/null
+          curl -sf 'http://127.0.0.1:8081/api/v1/passes.php?location=FN42&object=ISS' | jq -e 'length == 10'
+          curl -sf 'http://127.0.0.1:8081/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/lib/config.php)" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/docker/crontab)" = 404
+          curl -sf http://127.0.0.1:8081/api/ | grep -q 'passes.php'
+          curl -sf http://127.0.0.1:8080/ | grep -q '<option value="ISS"'
+          curl -sf -X POST http://127.0.0.1:8080/index.php \
             --data 'doPredict=1&satellite=ISS&lat=42.36&latdir=+&lng=71.06&longdir=+&ele=20&count=10' | grep -c '<tr><td>' | grep -qx 10
-          curl -sf 'http://127.0.0.1:8080/track/satloc.php?satellite=ISS' | grep -q 'SPP_TRACK'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/track/lib/bootstrap.php)" = 403
+          curl -sf 'http://127.0.0.1:8080/satloc.php?satellite=ISS' | grep -q 'SPP_TRACK'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/lib/bootstrap.php)" = 403
 
       - name: Container logs
         if: failure()

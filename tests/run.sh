@@ -9,10 +9,10 @@ WORK=$(mktemp -d)
 
 export PREDICT_BIN="$ROOT/tests/fixtures/fake-predict"
 export PREDICT_TLE="$WORK/predict.tle"
-export SATELLITES_FILE="$ROOT/api/v1/data/satellites.json"
+export SATELLITES_FILE="$ROOT/tests/fixtures/satellites.json"
 export FAKE_PREDICT_LOG="$WORK/predict.log"
 export FAKE_PREDICT_MODE="$WORK/predict.mode"
-export API_INTERNAL_URL="http://127.0.0.1:$PORT/track/api/v1"
+export API_INTERNAL_URL="http://127.0.0.1:$PORT/api/v1"
 export TEST_BASE_URL="http://127.0.0.1:$PORT"
 export TEST_WORK="$WORK"
 cp "$ROOT/tests/fixtures/predict.tle" "$PREDICT_TLE"
@@ -23,7 +23,7 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true; rm -rf "$WORK"' EXIT
 
 i=0
-until php -r 'exit(@file_get_contents(getenv("TEST_BASE_URL") . "/track/api/v1/index.php") === false ? 1 : 0);'; do
+until php -r 'exit(@file_get_contents(getenv("TEST_BASE_URL") . "/api/v1/index.php") === false ? 1 : 0);'; do
 	i=$((i + 1)); [ $i -lt 50 ] || { echo "server did not start"; cat "$WORK/server.log"; exit 1; }
 	sleep 0.2
 done
