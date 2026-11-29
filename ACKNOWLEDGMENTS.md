@@ -12,7 +12,7 @@ Predictions are computed by **PREDICT**, written by **John A. Magliacane, KD2BD*
 
 ## Contributors
 
-- **jfitzgerald** (JBF in code comments): maintenance of the tool since 2015, the JSON API (2020), and AMSAT's build of PREDICT with room for 200 satellites and the observer location on the command line (2024).
+- **Joe Fitzgerald, KM1P** (JBF in code comments): maintenance of the tool since 2015, the JSON API (2020), and AMSAT's build of PREDICT with room for 200 satellites and the observer location on the command line (2024).
 - **Paul Williamson, KB5MU**: accuracy improvements, including the tracking map's clock-offset fix (2010).
 - **K6VUG**: ordering of the satellite lists (2015).
 - **Ignacio Martínez, CE2MH**: Spanish translation.

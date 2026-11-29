@@ -124,7 +124,7 @@ Done (#2):
 - [x] Satellite list and elements synced from the AMSAT GP feed, like satellite-status (replaces tlemgr's job and `objects.php`)
 - [x] Site templates (`paths.inc`, `lib/head.inc`, `lib/foot.inc`) and the missing map and grid-square JavaScript replaced with code in this repo
 - [x] API documented ([docs/api.md](docs/api.md))
-- [x] predict engine built from source in the API image: stock 2.3.1 plus jfitzgerald's patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
+- [x] predict engine built from source in the API image: stock 2.3.1 plus Joe Fitzgerald's (KM1P) patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow (switched off)
 
 Remaining, in order:

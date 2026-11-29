@@ -5,7 +5,7 @@ The API runs **PREDICT 2.3.1** by John A. Magliacane, KD2BD (<https://www.qsl.ne
 | File | What it is |
 |---|---|
 | `predict-2.3.1.tar.gz` | Stock PREDICT 2.3.1 source, unchanged. SHA-256 `3ea626cadf1edf984e49e91891f9fd5cb38f6d83c5cd6e6693e8aecb2d289056`; `build.sh` checks it |
-| `patches/01-ptw-satellites-and-inline-qth.patch` | AMSAT's "ptw" changes by jfitzgerald (Dec 2024): 200 satellites instead of 24, and `-q '!name,lat,lon,alt'` for an inline observer location |
+| `patches/01-ptw-satellites-and-inline-qth.patch` | AMSAT's "ptw" changes by Joe Fitzgerald, KM1P (Dec 2024): 200 satellites instead of 24, and `-q '!name,lat,lon,alt'` for an inline observer location |
 | `patches/02-container-paths.patch` | Data directory `/usr/local/share/predict/` and sound off, for the container |
 | `build.sh` | Checks the tarball, applies the patches, compiles with the flags from PREDICT's own `build` script |
 
