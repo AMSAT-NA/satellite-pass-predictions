@@ -20,16 +20,27 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 
 ## Satellite list and elements
 
-The API container keeps both files predict needs current from the **AMSAT GP feed**. That's the feed satellite-status reads its NORAD numbers from, at the address in the `GPDATA_FEED_URL` repository variable. The sync:
+**Source:** the **AMSAT GP feed**, at the address in the `GPDATA_FEED_URL` repository variable (currently `https://newark192.amsat.org/gpdata/current/daily-bulletin.json`). satellite-status reads its NORAD numbers from the same feed. It's a JSON list of GP records in OMM format; each record has a name (`AMSAT_NAME`), a NORAD number and the orbital elements.
+
+The API container keeps both files predict needs current from it. The sync:
 - runs at container start and then twice a day (supercronic, `api/v1/docker/crontab`)
-- reads each record's name (`AMSAT_NAME`), NORAD number and orbital elements, given either as OMM fields or as `TLE_LINE1`/`TLE_LINE2`
-- writes `/data/satellites.json` and `/data/predict.tle` into the container's data volume
-- skips records without a NORAD number or without elements
+- writes `/data/satellites.json` (name → NORAD number) and `/data/predict.tle` into the container's data volume, converting each record's OMM elements to the TLE lines predict reads. Records that already carry `TLE_LINE1`/`TLE_LINE2` are used as they are
+- skips records without a NORAD number, without usable elements, or with a NORAD number above 99999, which doesn't fit a TLE. It names each skipped record and the reason
 - validates the whole feed before writing, and if the feed is unusable keeps the current files
 
 `health.php` reports the last run, and `stale` once the elements are older than `TLE_MAX_AGE_HOURS`. To run it by hand: `docker compose exec api php /opt/satellite-pass-predictions/bin/feed-sync.php`.
 
-This replaces tlemgr's TLE job and its generated `objects.php` on dallas190.
+### How this differs from dallas190
+
+On dallas190 the list and elements came from tlemgr's cron jobs (`daily_update` twice a day, plus `weekly_update` and `historical_tles`). These wrote `/var/amsat/tle/predict.tle` and generated `track/objects.php`. That's a different source from the GP feed, so the satellite lists differ. Compared on 2026-11-29:
+
+| | Satellites |
+|---|---|
+| In the GP feed, not on dallas190 | Horyu-4, ISAT, Sparrow, CUTE, HYPERVIEW-1G (RS66S) |
+| On dallas190, not in the GP feed | LO-19, LASARsat, CroCube, FSI-SAT 2, OrigamiSat 2, ARICA 2, WASEDA-SAT-ZERO-II, MANGARO-II-Piscus, CO-128, MARINA |
+| In the GP feed but skipped | HYDRA-W, SilverSat, LILIUM-4 (no NORAD number yet); SO-131 (NORAD number above 99999); HADES-ICM (SO-125) (elements not accepted; not investigated) |
+
+The drift is known and accepted. Several of the missing satellites have probably re-entered. It'll only be looked into if users report a missing satellite. CI's `check-feed` job prints the current comparison on every run (against the dallas190 list saved in `tests/fixtures/satellites.json`).
 
 ## Configuration
 
@@ -136,6 +147,6 @@ Remaining, in order:
 - Maintenance: jfitzgerald (JBF in code comments)
 - Spanish translation: Ignacio Martínez, CE2MH
 
-## Licence
+## License
 
-GNU General Public License, version 2 or (at your option) any later version. See [LICENSE](LICENSE). The licence matches PREDICT's, which is distributed under GPL version 2 or later.
+GNU General Public License, version 2 or (at your option) any later version. See [LICENSE](LICENSE). The license matches PREDICT's, which is distributed under GPL version 2 or later.

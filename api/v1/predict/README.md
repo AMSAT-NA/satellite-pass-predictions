@@ -17,6 +17,6 @@ On dallas190 the engine was `/var/amsat/bin/predict-ptw8`, built on 2024-12-19 f
 - Rebuilt on dallas190 from the current tree, the binary gave output identical to `predict-ptw8` for ISS, SO-50 and AO-91: a pass prediction and a 3-hour track each, in the app's argument format.
 - Built here (stock tarball + patches + `build.sh`), it gives the same output as a direct build of the patched tree.
 
-## Licence
+## License
 
-PREDICT is free software under the GNU General Public License, version 2 or (at your option) any later version. The licence text is `COPYING` inside the tarball, and the repository's `LICENSE` is the same GPL v2. The patches are distributed under the same terms. Together, the tarball, the patches and `build.sh` are the complete corresponding source for the engine in the API image.
+PREDICT is free software under the GNU General Public License, version 2 or (at your option) any later version. The license text is `COPYING` inside the tarball, and the repository's `LICENSE` is the same GPL v2. The patches are distributed under the same terms. Together, the tarball, the patches and `build.sh` are the complete corresponding source for the engine in the API image.
