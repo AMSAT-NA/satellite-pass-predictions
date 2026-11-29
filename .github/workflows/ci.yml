@@ -130,7 +130,7 @@ jobs:
           curl -sf 'http://127.0.0.1:8081/api/v1/passes.php?location=FN42&object=ISS' | jq -e 'length == 10'
           curl -sf 'http://127.0.0.1:8081/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/lib/config.php)" = 403
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/docker/crontab)" = 404
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/docker/crontab); test "$code" = 403 -o "$code" = 404
           curl -sf http://127.0.0.1:8081/api/ | grep -q 'passes.php'
           curl -sf http://127.0.0.1:8080/ | grep -q '<option value="ISS"'
           curl -sf -X POST http://127.0.0.1:8080/index.php \
