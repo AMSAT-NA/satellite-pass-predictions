@@ -2,17 +2,24 @@
 
 require($_SERVER['DOCUMENT_ROOT'] . "/paths.inc");
 
-extract($_GET);
-extract($_POST);
+// Nov 2026 security fix: request data is no longer extract()ed into
+// variables. Each field is read and validated explicitly.
+require_once(__DIR__ . "/safe_input.php");
 
-if(!isset($lang))
-	$lang="en";
-	
-if(!file_exists("./$lang.php"))
-	$lang="en";
-	
-require("$lang.php");
+$lang = trk_lang(trk_param("lang", "en"));	// allow-list, no file paths
+require(__DIR__ . "/$lang.php");
 require("tracking.php");
+
+$doPredict = (trk_param("doPredict") !== null);
+$saveme    = (trk_param("saveme") === "1");
+$satellite = trk_sat(trk_param("satellite"), $norads);	// null if not in objects.php
+$count     = trk_int(trk_param("count"), 10, 50, 10);
+$latdir    = trk_dir(trk_param("latdir"));
+$longdir   = trk_dir(trk_param("longdir"));
+$lat       = trk_float(trk_param("lat"), -90, 90);
+$lng       = trk_float(trk_param("lng"), -180, 180);
+$ele       = trk_float(trk_param("ele"), -500, 9000);
+$loc       = trk_grid(trk_param("loc"));
 
 
 // make sure we have current keps to work with
@@ -22,12 +29,10 @@ $tleFile="/var/amsat/tle/predict.tle";
 $ftime=filectime($tleFile);
 $time=time();
 
-if($time > $ftime  +  (3600*1) || isset($_GET['force']))
-	// Update turned off 11 DEC 2019 JBF 
-        //updateKeps($sats);
+// Keps refresh from this page was turned off 11 DEC 2019 JBF (updateKeps).
 
 
-if(isset($saveme) && isset($doPredict))
+if($saveme && $doPredict)
 {
 $arr_cookie_options = array ('expires' => time() + (3600 * 24 * 365), 
 				'path' => '/',
@@ -36,26 +41,26 @@ $arr_cookie_options = array ('expires' => time() + (3600 * 24 * 365),
 				'httponly' => false,
 				'samesite' => 'Strict'  );
 
-	setcookie("position", "$latdir, $lat, $longdir, $lng, $ele", $arr_cookie_options);
+	setcookie("position", "$latdir, " . (string)$lat . ", $longdir, " . (string)$lng . ", " . (string)$ele, $arr_cookie_options);
 }
 
-if(!isset($saveme) && isset($doPredict))	
+if(!$saveme && $doPredict)	
 		setcookie("position", "", time() - 3600,"/", ".amsat.org");
 
-if(isset($_COOKIE['position'])  && !isset($doPredict)) 
+if(isset($_COOKIE['position']) && is_string($_COOKIE['position']) && !$doPredict)
 {
-	$position=explode(",", $_COOKIE['position']);
-	$latdir=trim($position[0]);
-	$lat=trim($position[1]);
-	$longdir=trim($position[2]);
-	$lng=trim($position[3]);
-	$ele=trim($position[4]);
-	$saveme=1;
+	$position=array_pad(array_map('trim', explode(",", $_COOKIE['position'])), 5, "");
+	$latdir=trk_dir($position[0]);
+	$lat=trk_float($position[1], -90, 90);
+	$longdir=trk_dir($position[2]);
+	$lng=trk_float($position[3], -180, 180);
+	$ele=trk_float($position[4], -500, 9000);
+	$saveme=true;
 }
 
-if(isset($doPredict))
+if($doPredict)
 {
-	$predictions=predictPasses($satellite, $latdir, $lat, $longdir, $lng, $ele, $count);
+	$predictions=($satellite === null) ? false : predictPasses($satellite, $latdir, $lat, $longdir, $lng, $ele, $count);
 
 	require($root . "/lib/head.inc");
 ?>
@@ -72,10 +77,10 @@ if(isset($doPredict))
 			<table bgcolor="gray" cellspacing="1" cellpadding="3">
 				<tr bgcolor="#f0f8ff">
 					<td colspan="9" align="center" nowrap>
-					<span class="h4span">	<?php echo("$title  - $satellite"); ?></span><br>
+					<span class="h4span">	<?php echo($title . "  - " . trk_h($satellite)); ?></span><br>
 					<?php 
-					$satstr = str_replace("+", "%2b", $satellite);
-					echo("<a href=\"satloc.php?lang=$lang&satellite=$satstr\">$viewLocation $satellite</a>"); 
+					$satstr = rawurlencode($satellite);
+					echo("<a href=\"satloc.php?lang=$lang&amp;satellite=$satstr\">$viewLocation " . trk_h($satellite) . "</a>"); 
 					?>
 					</td>
 				</tr>
@@ -198,18 +203,17 @@ require($root . "/lib/head.inc");
 
 </script>
 
-<form action="<?php echo($PHP_SELF); ?>" method="post" onSubmit="return checkLatLon(this);" name="oForm">
-	<table border="0" cellspacing="1" cellpadding="6" align="center" bgcolor="gray"><input type="hidden" name="lang" value="<?php echo($lang); ?>" border="0">
+<form action="<?php echo(trk_h($_SERVER['SCRIPT_NAME'])); ?>" method="post" onSubmit="return checkLatLon(this);" name="oForm">
+	<table border="0" cellspacing="1" cellpadding="6" align="center" bgcolor="gray"><input type="hidden" name="lang" value="<?php echo(trk_h($lang)); ?>" border="0">
 		<tr bgcolor="white">
 			<td class="medium" colspan="2" align="center" nowrap><b><?php echo($show); ?>:&nbsp;<select name="satellite" size="1">
 							<?php 
 			foreach($sats as $sat)
 			{
 				$tag="";
-				$satellite='';
-				if($sat==$satellite)
+				if($sat===$satellite)
 					$tag=" selected ";
-				echo("<option value=\"$sat\"$tag>$sat</option>\n");
+				echo("<option value=\"" . trk_h($sat) . "\"$tag>" . trk_h($sat) . "</option>\n");
 			}
 			?>
 						</select> <?php echo($forNext); ?> <select name="count" size="1">
@@ -222,21 +226,21 @@ require($root . "/lib/head.inc");
 		</tr>
 		<tr>
 				<td class="medium" align="right" nowrap bgcolor="#f0ffff" width="50%"><b><?php echo($gridCalc); ?>:</b></td>
-				<td class="medium" bgcolor="#f0ffff" width="50%"><b><input type="text" name="loc" size=8 value="<?php echo($loc); ?>"><input type="button" value="<?php echo($bCalcPos); ?>" onClick="loc2deg(this.form)"></b></td>
+				<td class="medium" bgcolor="#f0ffff" width="50%"><b><input type="text" name="loc" size=8 value="<?php echo(trk_h($loc)); ?>"><input type="button" value="<?php echo($bCalcPos); ?>" onClick="loc2deg(this.form)"></b></td>
 			</tr>
 		<tr>
 			<td class="medium" colspan="2" align="center" nowrap bgcolor="#ffffe0"><i><b><?php echo($or); ?></b></i></td>
 		</tr>
 		<tr>
 			<td class="medium" align="right" nowrap bgcolor="#ffefd5" width="50%"><b><?php echo($decLat); ?>:<font color="#8b0000"></font></b></td>
-			<td class="medium" nowrap bgcolor="#ffefd5" width="50%"><b><input type="text" name="lat" size="10" value="<?php echo($lat); ?>" border="0">&nbsp;<select name="latdir" size="1">
+			<td class="medium" nowrap bgcolor="#ffefd5" width="50%"><b><input type="text" name="lat" size="10" value="<?php echo(trk_h($lat)); ?>" border="0">&nbsp;<select name="latdir" size="1">
 							<option value=" "><?php echo($north); ?></option>
 							<option value="-" <?php if($latdir=="-") echo(" selected "); ?>><?php echo($south); ?></option>
 						</select></b></td>
 		</tr>
 		<tr>
 			<td class="medium" align="right" nowrap bgcolor="#ffefd5" width="50%"><b><?php echo($decLng); ?>:<font color="#8b0000"></font></b></td>
-			<td class="medium" nowrap bgcolor="#ffefd5" width="50%"><b><input type="text" name="lng" size="10" value="<?php echo($lng); ?>" border="0">&nbsp;
+			<td class="medium" nowrap bgcolor="#ffefd5" width="50%"><b><input type="text" name="lng" size="10" value="<?php echo(trk_h($lng)); ?>" border="0">&nbsp;
 <select name="longdir" size="1">
 							<option value=" "><?php echo($west); ?></option>
 							<option value="-" <?php if($longdir=="-") echo("selected"); ?>><?php echo("$east"); ?></option>
@@ -244,13 +248,13 @@ require($root . "/lib/head.inc");
 		</tr>
 		<tr>
 			<td class="medium" align="right" nowrap bgcolor="#f5f5f5" width="50%"><b><?php echo($elev); ?>:</b></td>
-			<td class="medium" nowrap bgcolor="#f5f5f5" width="50%"><b><input type="text" name="ele" size="6" value="<?php echo($ele); ?>" border="0"></b></td>
+			<td class="medium" nowrap bgcolor="#f5f5f5" width="50%"><b><input type="text" name="ele" size="6" value="<?php echo(trk_h($ele)); ?>" border="0"></b></td>
 		</tr>
 		<tr bgcolor="white">
 			<td class="medium" colspan="2" align="center" nowrap><b><input type="submit" name="doPredict" value=" <?php echo($predict); ?> " border="0"><br>
 						
 				&nbsp;<br>
-						<input type="checkbox" name="saveme" value="1" <?php if($saveme == "1") echo(" checked "); ?>" border="0"><?php echo($savePos); ?></b>
+						<input type="checkbox" name="saveme" value="1" <?php if($saveme) echo(" checked "); ?>" border="0"><?php echo($savePos); ?></b>
 
 </td>
 		</tr>
@@ -265,11 +269,5 @@ require($root . "/lib/head.inc");
 </form><!-- do not edit anything beyond this line --><?php 
 require($root."/lib/foot.inc"); 
 
-if(isset($trace))
-{
-	if($trace=="")
-		$trace = "No Results Returned";
-	debug("<p>Command:<br>$cmd</p>Results Returned:<br><pre>$trace</pre>");
-}
 ?>
 

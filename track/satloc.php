@@ -28,25 +28,20 @@
 
 	}
 
-extract($_GET);
-extract($_POST);
+// Nov 2026 security fix: no extract() of request data.
+$lang = trk_lang(trk_param("lang", "en"));
+$satellite = trk_sat(trk_param("satellite"), $norads);
+if($satellite === null)
+	$satellite="ISS";	// was AO-51, which is no longer in objects.php
 
-if(!isset($lang))
-	$lang="en";
+	$title="Satellite Tracking for " . trk_h($satellite);
 
-if(!isset($satellite))
-	$satellite="AO-51";
-
-	$title="Satellite Tracking for $satellite";
-
-if(isset($_COOKIE['position'])) 
+if(isset($_COOKIE['position']) && is_string($_COOKIE['position']))
 {
-	$position=explode(",", $_COOKIE['position']);
-	$latdir=trim($position[0]);
-	$lat=trim($position[1]);
-	$longdir=trim($position[2]);
-	$lng=trim($position[3]);
-	$ele=trim($position[4]);
+	$position=array_pad(array_map('trim', explode(",", $_COOKIE['position'])), 5, "");
+	$qthLat=trk_signed($position[0], $position[1], 90);
+	$qthLng=trk_signed($position[2], $position[3], 180);
+	if($qthLat === null || $qthLng === null) $nocookie=true;
 } else { $nocookie=true; }
 
 
@@ -55,8 +50,6 @@ $predictions=getPredictions($satellite);
 if($predictions == false)
 	die("Sorry - the prediction engine is currently offline");
 
-
-extract($predictions[0]);
 ?>
 <script type="text/javascript">
 
@@ -68,20 +61,19 @@ extract($predictions[0]);
 
 	if(!isset($nocookie))
 	{
-		$qY= 182 - (($latdir . $lat) * 2);
+		$qY= 182 - ($qthLat * 2);
 		echo("var qthY=$qY; ");
 		
-		$qX = 362  - (($longdir . $lng) * 2);
+		$qX = 362  - ($qthLng * 2);
 		echo("var qthX=$qX;\n");
 		
 	}
 
 	foreach($predictions as $position)
 	{
-		extract($position);
-		echo("utc.push($utc);");
-		echo("posX.push($satX);");
-		echo("posY.push($satY);");
+		echo("utc.push(" . (float)$position["utc"] . ");");
+		echo("posX.push(" . (float)$position["satX"] . ");");
+		echo("posY.push(" . (float)$position["satY"] . ");");
 	}
 	
 
@@ -120,8 +112,8 @@ extract($predictions[0]);
 
 <br>
 
-	<p align="center"><span class="h3span">Current Position of <?php echo($satellite); ?></span><br><span id="curTime">&nbsp;</span><br>Current Location: <span id="pos">&nbsp;</span></p>
-<form action="<?php echo($PHP_SELF); ?>" method="post" name="oF" enctype="application/x-www-form-urlencoded"><input type="hidden" name="lang" value="<?php echo($lang); ?>" border="0">
+	<p align="center"><span class="h3span">Current Position of <?php echo(trk_h($satellite)); ?></span><br><span id="curTime">&nbsp;</span><br>Current Location: <span id="pos">&nbsp;</span></p>
+<form action="<?php echo(trk_h($_SERVER['SCRIPT_NAME'])); ?>" method="post" name="oF" enctype="application/x-www-form-urlencoded"><input type="hidden" name="lang" value="<?php echo(trk_h($lang)); ?>" border="0">
 		<table width="100%">
 			<tr>
 				<td align="center">
@@ -144,7 +136,7 @@ extract($predictions[0]);
 						<nobr><span style="color: orange">&#x25D8;</span><span class="smaller" style="background-color:Seashell">QTH</span></nobr>
 					</div>
 					<div id="sat" style="z-index:4; position:absolute; visibility:hidden">
-						<span class="smaller" style="background-color:yellow"><?php echo($satellite); ?></span>
+						<span class="smaller" style="background-color:yellow"><?php echo(trk_h($satellite)); ?></span>
 					</div>
 				</td>
 			</tr>
@@ -154,14 +146,14 @@ extract($predictions[0]);
 			</tr>
 			<tr>
 				<td align="center" width="50%"><b>Select a Different Satellite:</b>
-				<select name="satellite" size="1" onchange="var satellite=this[this.selectedIndex].value; document.location.href='<?php echo("$PHP_SELF?lang=$lang&satellite=");?>' + satellite.replace('+', '%2B');">
+				<select name="satellite" size="1" onchange="var satellite=this[this.selectedIndex].value; document.location.href='<?php echo(trk_h($_SERVER['SCRIPT_NAME']) . "?lang=$lang&amp;satellite=");?>' + encodeURIComponent(satellite);">
 						<?php
 						foreach($sats as $sat)
 						{
 							$tag="";
-							if($sat==$satellite)
+							if($sat===$satellite)
 								$tag=" selected ";
-							echo("<option value=\"$sat\"$tag>$sat</option>\n");
+							echo("<option value=\"" . trk_h($sat) . "\"$tag>" . trk_h($sat) . "</option>\n");
 						}
 						?>
  
