@@ -1,8 +1,8 @@
 # Local development: http://localhost:8080/ (API on http://localhost:8081/api/v1/)
 #   docker compose up --build
-# Uses the stand-in predict from tests/ (canned passes, not real orbits),
-# because the real engine's source isn't in the repo yet (#2). The feed sync
-# reads the fixture feed; set GPDATA_FEED_URL to the real feed to try it.
+# The API image builds and runs the real predict engine. By default the
+# feed sync reads the fixture feed (synthetic orbits); set GPDATA_FEED_URL
+# to the real AMSAT GP feed for real predictions.
 services:
   frontend:
     build: ./frontend/v1
@@ -20,5 +20,4 @@ services:
     environment:
       GPDATA_FEED_URL: ${GPDATA_FEED_URL:-/fixtures/gp-feed.json}
     volumes:
-      - ./tests/fixtures/fake-predict:/usr/local/bin/predict-ptw:ro
       - ./tests/fixtures/gp-feed.json:/fixtures/gp-feed.json:ro

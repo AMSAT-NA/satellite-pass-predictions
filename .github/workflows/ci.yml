@@ -125,7 +125,7 @@ jobs:
             satellite-pass-predictions-frontend:ci
           for i in $(seq 30); do curl -sf http://127.0.0.1:8081/api/v1/health.php >/dev/null && break; sleep 1; done
           set -x
-          curl -sf http://127.0.0.1:8081/api/v1/health.php | jq -e '.status == "ok" and .feed_sync.status == "ok" and .satellites == 24'
+          curl -sf http://127.0.0.1:8081/api/v1/health.php | jq -e '.status == "ok" and .feed_sync.status == "ok" and .satellites == 30'
           docker top api -eo pid,user,args | grep -E 'www-data +supercronic' >/dev/null
           curl -sf 'http://127.0.0.1:8081/api/v1/passes.php?location=FN42&object=ISS' | jq -e 'length == 10'
           curl -sf 'http://127.0.0.1:8081/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
@@ -138,6 +138,31 @@ jobs:
           curl -sf 'http://127.0.0.1:8080/satloc.php?satellite=ISS' | grep -q 'SPP_TRACK'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/lib/bootstrap.php)" = 403
 
+      - name: Smoke test the real predict engine
+        run: |
+          # The image's own engine (no stand-in), on elements the feed sync
+          # converts from the fixture feed. The orbits are synthetic but
+          # valid, so predict computes real passes and tracks for them.
+          docker run -d --name api-real -p 8082:80 \
+            -e GPDATA_FEED_URL=/fixtures/gp-feed.json \
+            -v "$PWD/tests/fixtures/gp-feed.json:/fixtures/gp-feed.json:ro" \
+            satellite-pass-predictions-api:ci
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8082/api/v1/health.php >/dev/null && break; sleep 1; done
+          set -x
+          docker exec api-real /usr/local/bin/predict-ptw -t /data/predict.tle -q '!AMSAT,42.36,71.06,20' -p 07530U "$(date +%s)" | head -3
+          curl -sf http://127.0.0.1:8082/api/v1/health.php | jq -e '.status == "ok" and .predict == true'
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=AO-07&lat=42.36&lon=-71.06&count=5' \
+            | jq -e 'length == 5 and all(.[]; (.AOS_time | test("^\\d{4}-\\d\\d-\\d\\dT")) and .max_elevation > 0 and .LOS_time > .AOS_time)'
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?location=FN42&object=UO-11' | jq -e 'length == 10'
+          curl -sf 'http://127.0.0.1:8082/api/v1/track.php?object=AO-07' \
+            | jq -e '(.points | length) >= 180 and all(.points[]; .lat >= -90 and .lat <= 90 and .lon >= -180 and .lon <= 180)'
+          # 200-satellite patch: satellites 25 and 30 in the file are found
+          # (stock predict stops reading after 24)
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=TechnoSat&location=FN42&count=1' | jq -e 'length == 1'
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=S-Net%20C&location=FN42&count=1' | jq -e 'length == 1'
+          # Engine source isn't served
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8082/api/v1/predict/build.sh); test "$code" = 403 -o "$code" = 404
+
       - name: Container logs
         if: failure()
-        run: docker logs api; docker logs frontend
+        run: docker logs api; docker logs api-real; docker logs frontend

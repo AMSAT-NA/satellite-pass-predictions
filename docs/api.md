@@ -97,19 +97,19 @@ GET track.php?object=AO-91&minutes=600
 | `object` | yes | Satellite name from [`?objects`](#list-satellites) |
 | `minutes` | no | How far ahead, 1 to 1800. Default `180` |
 
-Returns the sub-satellite point (the point on Earth directly below the satellite) once a minute, starting now:
+Returns the sub-satellite point (the point on Earth directly below the satellite) once a minute, from now until `minutes` from now (inclusive, so 181 points for the default):
 
 ```json
 {
   "object": "ISS",
   "norad": 25544,
   "points": [
-    {"time": "2026-11-29T14:00:00Z", "timestamp": 1795960800, "lat": 41.2, "lon": -63.8}
+    {"time": "2026-11-29T14:00:00Z", "timestamp": 1795960800, "lat": 41, "lon": -64}
   ]
 }
 ```
 
-`lat` is north positive, `lon` east positive, `timestamp` Unix seconds.
+`lat` is north positive and `lon` east positive, in whole degrees (predict's precision for tracks); `timestamp` is Unix seconds.
 
 | Status | Body |
 |---|---|

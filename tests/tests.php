@@ -106,7 +106,7 @@ reset_calls();
 [$s, , $b] = req("$api/track.php" . q(array('object' => 'ISS')));
 $t = json_decode($b, true);
 check('track: 180 points', $s === 200 && ($t['object'] ?? '') === 'ISS' && ($t['norad'] ?? 0) === 25544 && count($t['points'] ?? array()) === 180, "status $s");
-check('track: predict asked for 10800 s from now', preg_match('/\[-f\] \[25544U\] \[\d+\] \[\+10800\]/', calls()[0] ?? '') === 1, calls()[0] ?? 'no call');
+check('track: predict asked for 180 minutes from now', preg_match('/\[-f\] \[25544U\] \[\d+\] \[\+180m\]/', calls()[0] ?? '') === 1, calls()[0] ?? 'no call');
 $pt = $t['points'][100] ?? array();
 check('track: west 200 deg becomes east 160', ($pt['lat'] ?? null) == 10 && ($pt['lon'] ?? null) == 160, json_encode($pt));
 check('track: west 20 deg becomes east -20', ($t['points'][10]['lon'] ?? null) == -20, json_encode($t['points'][10] ?? null));
@@ -157,11 +157,11 @@ $sd = "$work/sync";
 mkdir($sd);
 $feed = dirname(__DIR__) . '/tests/fixtures/gp-feed.json';
 [$code, $res] = sync_run($feed, $sd);
-check('sync: ok, 24 satellites, 3 skipped', $code === 0 && ($res['status'] ?? '') === 'ok' && $res['satellites'] === 24 && $res['skipped'] === 3, json_encode($res));
+check('sync: ok, 30 satellites, 3 skipped', $code === 0 && ($res['status'] ?? '') === 'ok' && $res['satellites'] === 30 && $res['skipped'] === 3, json_encode($res));
 $list = json_decode((string)@file_get_contents("$sd/satellites.json"), true);
-check('sync: satellites.json maps names to NORAD numbers', ($list['ISS'] ?? null) === 25544 && count($list) === 24 && !isset($list['LILIUM-4']) && !isset($list['NOELEMENTS-1']));
+check('sync: satellites.json maps names to NORAD numbers', ($list['ISS'] ?? null) === 25544 && count($list) === 30 && !isset($list['LILIUM-4']) && !isset($list['NOELEMENTS-1']));
 $tle = file("$sd/predict.tle", FILE_IGNORE_NEW_LINES);
-check('sync: predict.tle has 3 lines per satellite', count($tle) === 72);
+check('sync: predict.tle has 3 lines per satellite', count($tle) === 90);
 check('sync: ISS elements match the reference TLE exactly',
 	($tle[0] ?? '') === 'ISS'
 	&& ($tle[1] ?? '') === '1 25544U 98067A   08264.51782528 -.00002182  00000-0 -11606-4 0  2927'
@@ -193,7 +193,7 @@ $tles = shell_exec('cd ' . escapeshellarg(dirname(__DIR__) . '/api/v1') . ' && P
 	. ' SATELLITES_FILE=' . escapeshellarg("$sd/satellites.json") . ' PREDICT_BIN=' . escapeshellarg(getenv('PREDICT_BIN'))
 	. ' php -r ' . escapeshellarg('include "health.php";') . ' 2>/dev/null');
 $h = json_decode((string)$tles, true);
-check('health reports the last sync', ($h['feed_sync']['status'] ?? '') === 'aborted' && $h['satellites'] === 24, (string)$tles);
+check('health reports the last sync', ($h['feed_sync']['status'] ?? '') === 'aborted' && $h['satellites'] === 30, (string)$tles);
 
 echo "\nFrontend\n";
 

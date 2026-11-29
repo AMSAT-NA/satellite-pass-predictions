@@ -100,7 +100,10 @@ function spp_predict_passes($norad, $latN, $lonW, $altM, $count)
 function spp_predict_track($norad, $minutes)
 {
 	$minutes = spp_int($minutes, 1, 1800, 180);
-	$results = spp_run(array(PREDICT_BIN, '-t', PREDICT_TLE, '-q', '!AMSAT,37,122,200,', '-f', spp_predict_id($norad), time(), '+' . ($minutes * 60)), PREDICT_TIMEOUT);	// seconds, as the tracking page always passed
+	// "+<n>m" makes predict print one line per minute; a bare "+<n>" means
+	// seconds and prints one line per second (what the old tracking page asked
+	// for: 10,800 lines for 3 hours).
+	$results = spp_run(array(PREDICT_BIN, '-t', PREDICT_TLE, '-q', '!AMSAT,37,122,200,', '-f', spp_predict_id($norad), time(), '+' . $minutes . 'm'), PREDICT_TIMEOUT);
 	if ($results === false || $results === '')
 		return false;
 

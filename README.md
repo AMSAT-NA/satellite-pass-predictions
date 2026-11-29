@@ -2,7 +2,7 @@
 
 AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>.
 
-> **Status:** restructured to run as two containers, following [satellite-status](https://github.com/AMSAT-NA/satellite-status). Not deployed from this repo yet; the live site still runs the old code on dallas190. What's left is in the [to-do list](#to-do-dockerized-deployment-on-azure193); the main blocker is the predict engine source.
+> **Status:** runs as two containers, following [satellite-status](https://github.com/AMSAT-NA/satellite-status), with the predict engine built from source. Not deployed from this repo yet; the live site still runs the old code on dallas190. What's left is in the [to-do list](#to-do-dockerized-deployment-on-azure193).
 
 ## Repository structure
 
@@ -10,6 +10,7 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 |---|---|
 | `frontend/v1/` | Pages served at `/`: `index.php` (pass prediction form and results), `satloc.php` (tracking map), `lang/` (English and Spanish text), `assets/` (map image, JavaScript, CSS), `lib/bootstrap.php` (config, input checks, API client, layout). Never runs predict; reads everything from the API |
 | `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`, `index.php`. `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
+| `api/v1/predict/` | The predict engine's source: stock PREDICT 2.3.1, AMSAT's patches and the build script. See [its README](api/v1/predict/README.md) |
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
 | `docs/api.md` | [API documentation](docs/api.md) |
 | `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
@@ -38,7 +39,7 @@ Environment variables. See `.env.example`.
 |---|---|---|---|
 | `GPDATA_FEED_URL` | api | — | **Required.** AMSAT GP feed (`https://`, or a local file for tests). Same value as satellite-status's repository variable |
 | `FEED_SCHEDULER` | api | `on` | `off` skips the sync at start and the schedule |
-| `PREDICT_BIN` | api | `/usr/local/bin/predict-ptw` | AMSAT build of PREDICT that accepts the observer location inline (`-q '!name,lat,lon,alt'`) |
+| `PREDICT_BIN` | api | `/usr/local/bin/predict-ptw` | The predict engine, built into the image from `api/v1/predict/` |
 | `PREDICT_TLE` | api | `/data/predict.tle` | Elements file predict reads; written by the sync |
 | `SATELLITES_FILE` | api | `/data/satellites.json` | Satellite name → NORAD number; written by the sync |
 | `PREDICT_TIMEOUT` | api | `2` | Seconds before a predict run is killed |
@@ -57,9 +58,9 @@ docker compose up --build
 # pages: http://localhost:8080/    API: http://localhost:8081/api/v1/
 ```
 
-The local stack uses the stand-in predict and the fixture feed from `tests/fixtures/`, so results are canned (every satellite has the same 4-minute pass), not real orbits. `GPDATA_FEED_URL=https://… docker compose up` syncs from the real feed instead.
+The local stack runs the real engine on the fixture feed's elements. Those are synthetic orbits, so the passes are computed properly but aren't real satellites' passes. To use the real feed: `GPDATA_FEED_URL=https://… docker compose up --build`.
 
-Without Docker, using the fixture satellite list:
+Without Docker, with the stand-in predict and the fixture satellite list:
 
 ```bash
 PREDICT_BIN=$PWD/tests/fixtures/fake-predict PREDICT_TLE=$PWD/tests/fixtures/predict.tle \
@@ -88,6 +89,7 @@ CI runs on every push and pull request:
 - the tests
 - a check that the live feed at `GPDATA_FEED_URL` passes the sync, once that variable is set
 - a Docker build of both images and a smoke test of them running together, with the feed sync running in the API container
+- a smoke test of the real engine in the image: passes and tracks computed from the fixture feed's elements, including satellites past stock PREDICT's 24-satellite limit
 
 ## To do: dockerized deployment on azure193
 
@@ -100,15 +102,13 @@ Done (#2):
 - [x] Satellite list and elements synced from the AMSAT GP feed, like satellite-status (replaces tlemgr's job and `objects.php`)
 - [x] Site templates (`paths.inc`, `lib/head.inc`, `lib/foot.inc`) and the missing map and grid-square JavaScript replaced with code in this repo
 - [x] API documented ([docs/api.md](docs/api.md))
+- [x] predict engine built from source in the API image: stock 2.3.1 plus jfitzgerald's patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow (switched off)
 
 Remaining, in order:
 
-1. **predict engine** (blocked on the source from jfitzgerald)
-   - [ ] Add the ptw source under `predict/`, with its GPL notices
-   - [ ] Find out how `predict-ptw7` (used by the old API) and `predict-ptw8` (used by the old pages) differ, and settle on one build
-   - [ ] Build it in a stage of `api/v1/Dockerfile` and install it as `/usr/local/bin/predict-ptw`. Check what it needs in `~/.predict/`, and whether it has stock PREDICT's 24-satellite limit for the elements file
-   - [ ] Check the container's predictions against dallas190's for the same satellites, location and time
+1. **Check the engine against dallas190** (once)
+   - [ ] Run the same `-p` and `-f` commands (same elements file, time and location) in the container and with `predict-ptw8` on dallas190, and compare the output. It was built with a different compiler, so this confirms the results are the same
 2. **GP feed**
    - [ ] Set the `GPDATA_FEED_URL` repository variable (same value as satellite-status). CI's `check-feed` job then confirms the feed includes orbital elements; satellite-status only reads names and NORAD numbers from it
    - [ ] Compare the synced satellite list with dallas190's `objects.php`

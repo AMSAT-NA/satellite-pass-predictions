@@ -23,7 +23,7 @@ if (isset($_COOKIE['position']) && is_string($_COOKIE['position'])) {
 }
 
 // Map pixels: 720 x 360 image, 2 px per degree, east to the right.
-// Only points that move the dot are kept (about 1/2 degree), as before.
+// One point per minute; assets/track.js moves the satellite between them.
 $points = array();
 $track = spp_api('track.php', array('object' => $satellite, 'minutes' => 180));
 if (is_array($track) && !empty($track['points'])) {

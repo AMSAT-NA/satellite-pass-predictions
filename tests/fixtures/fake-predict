@@ -4,7 +4,7 @@
 # prints canned output in predict's format:
 #   -p (passes): a 5-minute pass starting 5 minutes after the start time,
 #                elevations 0, 20, 45, 20, 0
-#   -f (track):  one line per minute for the requested seconds,
+#   -f (track):  one line per minute for the requested span,
 #                latitude i % 90, west longitude i*2 % 360
 # If the file named by $FAKE_PREDICT_MODE contains "empty", prints nothing.
 if [ -n "$FAKE_PREDICT_LOG" ]; then
@@ -30,7 +30,10 @@ if [ "$mode" = p ]; then
     i=$((i + 1))
   done
 else
-  n=$(( ${span#+} / 60 )); [ "$n" -gt 0 ] 2>/dev/null || n=180
+  # "+<n>m" = n minutes (one line each); a bare "+<n>" = seconds (one line per 60 here)
+  span=${span#+}
+  case "$span" in *m) n=${span%m};; *) n=$(( span / 60 ));; esac
+  [ "$n" -gt 0 ] 2>/dev/null || n=180
   i=0
   while [ $i -lt $n ]; do
     t=$((start + i * 60))

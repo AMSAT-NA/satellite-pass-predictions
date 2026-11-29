@@ -1,29 +1,44 @@
-# API image: serves /api/v1/, runs the predict engine, and keeps the
-# satellite list and elements current from the AMSAT GP feed.
+# API image: serves /api/v1/, runs the predict engine (built below from
+# api/v1/predict/), and keeps the satellite list and elements current from
+# the AMSAT GP feed.
 # Built and pushed to ACR by .github/workflows/cd.yml.
+# ── predict engine ───────────────────────────────────────────────────────
+# Stock KD2BD PREDICT 2.3.1 plus AMSAT's patches (predict/), compiled on
+# the same base image so the libraries match at run time.
+FROM php:8.6-apache AS predict
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc libc6-dev libncurses-dev libasound2-dev patch \
+    && rm -rf /var/lib/apt/lists/*
+COPY predict/ /src/predict/
+RUN /src/predict/build.sh /usr/local/bin/predict-ptw
+
+# ── API ─────────────────────────────────────────────────────────────────
 FROM php:8.6-apache
 
+# curl for supercronic's download; ncurses and ALSA are predict's
+# run-time libraries.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl libncurses6 libasound2t64 \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=predict /usr/local/bin/predict-ptw /usr/local/bin/predict-ptw
+COPY predict/predict-2.3.1.tar.gz /tmp/predict.tgz
+# predict's stock data files (transponder database etc.), at the path its
+# build points to. With -t and -q on the command line it needs no ~/.predict.
+RUN mkdir -p /usr/local/share/predict \
+    && tar -xzf /tmp/predict.tgz -C /usr/local/share/predict --strip-components=1 predict-2.3.1/default \
+    && rm /tmp/predict.tgz
 
 # Production PHP settings (errors to the log, not to visitors).
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
-# TODO(#2): build the AMSAT predict (ptw) from source in a build stage and
-# install it as /usr/local/bin/predict-ptw. Until that source is in the
-# repo this image has no engine: health.php reports "down" and passes.php
-# returns no passes. predict also wants a ~/.predict directory for the web
-# user, or it starts its first-run setup.
-RUN mkdir -p /var/www/.predict /data \
-    && chown www-data:www-data /var/www/.predict /data
+RUN mkdir -p /data && chown www-data:www-data /data
 
 COPY docker/apache.conf /etc/apache2/conf-enabled/satellite-pass-predictions.conf
 
 # The web root gets api/v1/ minus its image-only files (docker/: the sync
-# job, its crontab, the entrypoint).
+# job, its crontab, the entrypoint; predict/: the engine source).
 COPY . /var/www/html/api/v1/
-RUN rm -rf /var/www/html/api/v1/Dockerfile /var/www/html/api/v1/.dockerignore /var/www/html/api/v1/docker \
+RUN rm -rf /var/www/html/api/v1/Dockerfile /var/www/html/api/v1/.dockerignore /var/www/html/api/v1/docker /var/www/html/api/v1/predict \
     && ln -s v1/index.php /var/www/html/api/index.php
 
 # supercronic runs the feed sync on a schedule. Pinned by version and

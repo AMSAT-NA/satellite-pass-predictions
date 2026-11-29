@@ -19,7 +19,8 @@
 		return el;
 	}
 
-	for (var i = 0; i < d.points.length; i += 10)
+	// One dot per minute: about every 4 degrees for a low-orbit satellite.
+	for (var i = 0; i < d.points.length; i++)
 		mark('dot', d.points[i].x, d.points[i].y, '&#x2022;');
 
 	if (d.qth)
@@ -34,8 +35,16 @@
 		var now = Date.now() - offset;
 		var last = d.points[d.points.length - 1];
 		if (now > last.t * 1000) { location.reload(); return; }	// track used up: fetch the next 3 hours
-		var p = d.points[0];
-		for (var i = 0; i < d.points.length && d.points[i].t * 1000 <= now; i++) p = d.points[i];
+		// Position between the two points around now (linear, per minute);
+		// across the map's edge (the 180th meridian) it jumps instead.
+		var i = 0;
+		while (i < d.points.length - 1 && d.points[i + 1].t * 1000 <= now) i++;
+		var a = d.points[i], b = d.points[Math.min(i + 1, d.points.length - 1)];
+		var p = { x: a.x, y: a.y };
+		if (b.t > a.t && Math.abs(b.x - a.x) < 360) {
+			var f = Math.min(1, Math.max(0, (now / 1000 - a.t) / (b.t - a.t)));
+			p = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+		}
 		sat.style.left = p.x + 'px';
 		sat.style.top = p.y + 'px';
 		document.getElementById('curTime').textContent = new Date(now).toUTCString();

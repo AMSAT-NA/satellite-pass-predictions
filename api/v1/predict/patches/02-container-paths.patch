@@ -1,0 +1,9 @@
+Container build: PREDICT's data directory is /usr/local/share/predict/
+(where the image installs the stock default/ files), and sound is off.
+dallas190's build had the same soundcard=0 with its own source path.
+
+--- a/predict.h
++++ b/predict.h
+@@ -1 +1 @@
+-char *predictpath={"/usr/src/predict-2.3.1/"}, soundcard=1, *version={"2.3.1"};
++char *predictpath={"/usr/local/share/predict/"}, soundcard=0, *version={"2.3.1"};
