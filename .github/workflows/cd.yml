@@ -92,14 +92,18 @@ jobs:
           COOKIE_DOMAIN=${{ vars.COOKIE_DOMAIN }}
           APP_COMMIT_SHA=${{ github.sha }}
           ENVEOF
+          echo "APP_DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> /tmp/spp.env
           chmod 600 /tmp/spp.env
 
       - name: Ship compose file and .env
         run: |
           ssh -i ~/.ssh/deploy_key "${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}" \
-            'mkdir -p /opt/services/satellite-pass-predictions'
+            'mkdir -p /opt/services/satellite-pass-predictions/content'
           scp -i ~/.ssh/deploy_key deploy/docker-compose.yml \
             "${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}:/opt/services/satellite-pass-predictions/docker-compose.yml"
+          # The banner template only; content/banner.md itself is never touched.
+          scp -i ~/.ssh/deploy_key frontend/v1/content/banner.md.example \
+            "${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}:/opt/services/satellite-pass-predictions/content/banner.md.example"
           scp -i ~/.ssh/deploy_key /tmp/spp.env \
             "${{ vars.HOST_USER }}@${{ vars.HOST_ADDRESS }}:/opt/services/satellite-pass-predictions/.env"
 

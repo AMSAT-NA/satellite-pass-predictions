@@ -1,1 +1,3 @@
 .env
+# Site banner: edited on the server, never committed (see content/banner.md.example)
+frontend/v1/content/banner.md

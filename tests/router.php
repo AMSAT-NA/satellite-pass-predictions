@@ -13,7 +13,7 @@ if ($rel === '') $rel = 'index.php';
 $file = "$dir/$rel";
 
 // Same denials as the Apache config in the images.
-if (strpos($rel, '..') !== false || preg_match('#(^|/)(lib|data|lang|docker)(/|$)#', $rel) || !is_file($file)) {
+if (strpos($rel, '..') !== false || preg_match('#(^|/)(lib|data|lang|docker|content)(/|$)#', $rel) || !is_file($file)) {
 	http_response_code(404);
 	exit;
 }

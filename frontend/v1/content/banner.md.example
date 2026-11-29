@@ -1,0 +1,15 @@
+<!--
+  Template, not the live banner. Tracked in git.
+
+  To show a banner: on the server, create banner.md in this folder
+  (/opt/services/satellite-pass-predictions/content/banner.md on azure193)
+  and write the announcement. It appears on the next page load: no restart
+  or deploy needed. banner.md is never committed and CD never touches it.
+
+  To remove the banner: delete banner.md or empty it.
+
+  Markdown and raw HTML both work. Links always open in a new tab.
+-->
+
+**Heads up:** pass predictions are moving to a new address on 1 January.
+Your bookmarks will keep working. [More information](https://www.amsat.org/).

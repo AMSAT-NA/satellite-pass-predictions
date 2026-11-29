@@ -259,7 +259,35 @@ check('tracking map: engine offline message', strpos($b, 'prediction engine is c
 check('prediction: engine returns nothing -> "no results"', strpos($b, 'No Results Predicted') !== false);
 unlink($mode);
 
-foreach (array('lib/bootstrap.php', 'lang/en.php') as $f) {
+echo "\nFooter and banner\n";
+
+[, , $b] = req("$web/");
+check('footer: copyright, Support AMSAT, support address', strpos($b, '&copy; Radio Amateur Satellite Corporation (AMSAT)') !== false
+	&& strpos($b, 'amsat-general-fund-donations') !== false && strpos($b, 'webmaster@amsat.org') !== false);
+check('footer: deploy date and short commit', strpos($b, 'Last updated 11/29/2026 12:34 UTC (commit 0123456)') !== false);
+check('footer: Acknowledgments, API and Changelog links', strpos($b, '/blob/main/ACKNOWLEDGMENTS.md') !== false
+	&& strpos($b, '/blob/main/docs/api.md') !== false && strpos($b, '/blob/main/CHANGELOG') !== false);
+check('no banner without banner.md', strpos($b, 'site-banner') === false);
+[, , $b] = req("$web/banner.php");
+check('banner.php without banner.md: empty document', strpos($b, '<body></body>') !== false);
+
+$banner = getenv('BANNER_FILE');
+file_put_contents($banner, "**Heads up:** moving soon. [Details](https://www.amsat.org/x)\n\n<b>unclosed <i>tags");
+[, , $b] = req("$web/satloc.php?satellite=ISS");
+check('banner frame on the tracking page', strpos($b, '<iframe id="site-banner"') !== false);
+[, , $b] = req("$web/");
+check('banner frame on the prediction page', strpos($b, '<iframe id="site-banner"') !== false);
+[$s, , $b] = req("$web/banner.php");
+check('banner.php renders the Markdown', $s === 200 && strpos($b, '<strong>Heads up:</strong>') !== false);
+check('banner links open in a new tab', preg_match('#<a href="https://www.amsat.org/x" target="_blank" rel="noopener">Details</a>#', $b) === 1, $b);
+check('banner tags are balanced', substr_count($b, '<b>') === substr_count($b, '</b>') && substr_count($b, '<i>') === substr_count($b, '</i>'));
+check('banner reports its height to the page', strpos($b, 'spp-banner') !== false);
+file_put_contents($banner, "  \n");
+[, , $b] = req("$web/");
+check('empty banner.md means no banner', strpos($b, 'site-banner') === false);
+unlink($banner);
+
+foreach (array('lib/bootstrap.php', 'lang/en.php', 'lib/Parsedown.php', 'content/banner.md.example') as $f) {
 	[$s] = req("$web/$f");
 	check("frontend/$f not served", $s === 404, "status $s");
 }

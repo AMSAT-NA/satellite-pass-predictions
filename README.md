@@ -12,7 +12,9 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`, `index.php`. `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
 | `api/v1/predict/` | The predict engine's source: stock PREDICT 2.3.1, AMSAT's patches and the build script. See [its README](api/v1/predict/README.md) |
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
+| `frontend/v1/banner.php`, `content/` | Site banner (see [below](#site-banner)) |
 | `docs/api.md` | [API documentation](docs/api.md) |
+| `CHANGELOG`, `ACKNOWLEDGMENTS.md` | [Changelog](CHANGELOG) and [acknowledgments](ACKNOWLEDGMENTS.md), linked from the page footer |
 | `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
 | `docker-compose.yml` | Local development stack |
 | `deploy/docker-compose.yml` | Production stack for azure193, shipped by CD |
@@ -60,7 +62,15 @@ Environment variables. See `.env.example`.
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
 | `PUBLIC_HOST` | deploy | — | The app's sub-domain. Traefik sends `/api/` to the API and everything else to the frontend |
-| `APP_COMMIT_SHA` | api | `dev` | Set by CD; reported by `health.php` |
+| `BANNER_FILE` | frontend | `content/banner.md` | Site banner file |
+| `APP_COMMIT_SHA` | both | — | Set by CD. Shown in the footer (short form) and reported by `health.php` |
+| `APP_DEPLOYED_AT` | frontend | — | Set by CD. Footer shows "Last updated … UTC (commit …)" when both are set |
+
+## Site banner
+
+Same approach as satellite-status. To show an announcement on both pages, create `content/banner.md` on the server: `/opt/services/satellite-pass-predictions/content/banner.md` on azure193. Markdown and raw HTML both work, and links always open in a new tab. It appears on the next page load, with no restart or deploy. Delete or empty the file to remove it. The file is never committed, and CD never touches it; `content/banner.md.example` is the template, and CD copies it next to the live file.
+
+The pages show it in an `<iframe>` (`banner.php`), so a broken banner can't break the page around it.
 
 ## Local development
 
@@ -91,7 +101,8 @@ Starts both apps under PHP's built-in server with the stand-in predict and check
 - rejection of injection attempts
 - the feed sync: OMM to TLE conversion against a reference TLE, checksums, skipped records, aborted runs leaving files untouched
 - the prediction page, the tracking map and the saved-location cookie
-- that `lib/`, `lang/` and `docker/` are never served
+- the footer and the site banner
+- that `lib/`, `lang/`, `content/` and `docker/` are never served
 
 Needs PHP 8 with the default extensions, plus GNU `timeout` and `date`.
 
@@ -138,14 +149,9 @@ Remaining, in order:
    - [ ] Document the service in amsat-it-infra (this repo owns `/opt/services/satellite-pass-predictions/`) and add an Uptime Kuma monitor on `health.php`
    - [ ] Remove the dallas190 copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
 
-## Credits
+## Changelog and acknowledgments
 
-- Web application concept, design and development: Emily Clarke, W0EEC
-- PREDICT engine: John A. Magliacane, KD2BD
-- Satellite list ordering: K6VUG (2015)
-- Clock-offset fix on the tracking map: KB5MU (2010)
-- Maintenance: jfitzgerald (JBF in code comments)
-- Spanish translation: Ignacio Martínez, CE2MH
+Changes are recorded in [CHANGELOG](CHANGELOG), in the same format as satellite-status: add an entry under "Unreleased" in each PR, and give it a date and commit when it's merged. People who built and maintained the tool are credited in [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md). The page footer links to both.
 
 ## License
 

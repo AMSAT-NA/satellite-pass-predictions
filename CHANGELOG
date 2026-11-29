@@ -1,0 +1,66 @@
+AMSAT Online Satellite Pass Predictions Tool
+Site: https://www.amsat.org/track/ (moving to its own sub-domain)
+API: https://www.amsat.org/track/api/v1/ (documentation: docs/api.md)
+
+Entries before 2026 are reconstructed from comments in the code; the
+original launch date isn't recorded.
+
+CHANGE LOG:
+Unreleased:
+    - Restructured into frontend/v1/ (pages at /) and api/v1/ (API at
+      /api/v1/) containers following satellite-status, with CI and CD
+      (deployment switched off until the remaining setup is done).
+      The www.amsat.org site templates, and the tracking-map and grid-square
+      JavaScript they supplied, are replaced with code in this repository.
+      (PR #4)
+    - The satellite list and Keplerian elements now come from the AMSAT GP
+      feed (GPDATA_FEED_URL, the feed satellite-status uses), synced at
+      start and twice a day, instead of tlemgr's jobs on dallas190. The
+      list differs slightly; see the README. (PR #4)
+    - The predict engine is built from source in the API image: stock
+      PREDICT 2.3.1 plus the AMSAT patch recovered from dallas190 and
+      checked against predict-ptw8. (PR #4)
+    - API: lat/lon/alt/count parameters and LOS_time on passes.php; new
+      track.php and health.php; errors return HTTP 400/503 with the same
+      [] body. The two original calls return the same data. (PR #4)
+    - Footer with deploy date and commit, and Acknowledgments, API and
+      Changelog links; site banner edited on the server, as on
+      satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)
+2026-11-29:
+    - Security fix to input handling on www.amsat.org/track: no extract()
+      of request data, validated positions and satellite names, escaped
+      predict arguments, allow-listed languages, escaped output, debug
+      output and updateKeps.php removed. The tool was taken offline when
+      the problems were found and brought back with this fix. Also fixed:
+      the API crashing on PHP 8, "save my location" only working when the
+      TLE file was over an hour old, and the tracking map defaulting to the
+      no-longer-listed AO-51. (PR #3, commit d5531e6)
+    - Source published as AMSAT-NA/satellite-pass-predictions under the
+      GNU GPL v2 or later, starting from the code as it ran before the
+      fix. (PR #1, commit ee2dff0)
+2024-12-19:
+    - Pages switched to predict-ptw8, a rebuild of the AMSAT PREDICT 2.3.1
+      build below. (JBF)
+2024-12-17:
+    - New engine predict-ptw7: KD2BD PREDICT 2.3.1 with room for 200
+      satellites (up from 24) and the observer location given on the
+      command line. Used by the API. (JBF)
+2023-07-28:
+    - API reads the elements file from its new location. (JBF)
+2020-01-14:
+    - JSON API v1 (api/v1/passes.php): satellite list and the next passes
+      over a Maidenhead grid square. (JBF)
+2019-12-11:
+    - Keplerian element refresh from the prediction page turned off; the
+      server's TLE job keeps the elements current. (JBF)
+2015-04-02:
+    - Satellite drop-downs list ISS first, then OSCAR-numbered satellites,
+      then the rest, each group sorted. (K6VUG)
+2010-03-03:
+    - Tracking map works out the offset between the visitor's clock and
+      the server's on every visit, instead of keeping it in a cookie, so a
+      wrong PC clock no longer shifts the satellite's position. (KB5MU)
+Earlier:
+    - Web application conceived, designed and developed by Emily Clarke,
+      W0EEC, using John Magliacane's (KD2BD) PREDICT engine. Spanish
+      translation by Ignacio Martínez, CE2MH.
