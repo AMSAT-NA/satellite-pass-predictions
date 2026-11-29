@@ -1,6 +1,6 @@
 AMSAT Online Satellite Pass Predictions Tool
-Site: https://www.amsat.org/track/ (moving to its own sub-domain)
-API: https://www.amsat.org/track/api/v1/ (documentation: docs/api.md)
+Site: https://track.amsat.org (formerly https://www.amsat.org/track/)
+API: https://track.amsat.org/api/v1/ (documentation: docs/api.md)
 
 Entries before 2026 are reconstructed from comments in the code; the
 original launch date isn't recorded.
@@ -9,7 +9,7 @@ CHANGE LOG:
 Unreleased:
     - Restructured into frontend/v1/ (pages at /) and api/v1/ (API at
       /api/v1/) containers following satellite-status, with CI and CD
-      (deployment switched off until the remaining setup is done).
+      deploying to track.amsat.org on azure193.
       The www.amsat.org site templates, and the tracking-map and grid-square
       JavaScript they supplied, are replaced with code in this repository.
       (PR #4)

@@ -19,6 +19,6 @@ Predictions are computed by **PREDICT**, written by **John A. Magliacane, KD2BD*
 
 ## Links
 
-- Pass predictions: <https://www.amsat.org/track/>
+- Pass predictions: <https://track.amsat.org>
 - API documentation: [docs/api.md](docs/api.md)
 - Changelog: [CHANGELOG](CHANGELOG)
