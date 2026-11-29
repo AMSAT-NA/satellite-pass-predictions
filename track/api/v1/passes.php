@@ -10,16 +10,15 @@ $norads=getObjects();
 $sats=array_keys($norads);
 $tleFile="/var/www/www.amsat.org/tle/dailytle.txt";
 
-extract($_GET);
-extract($_POST);
+// Nov 2026 security fix: no extract() of request data.
+$location = trk_grid(trk_param("location"));	// Maidenhead locator or null
+$object = trk_sat(trk_param("object"), $norads);	// must be in objects.php
 
-// name parameter is mandatory, if not set return an empty array
-$sat_name = htmlspecialchars($_GET["objects"]);
-if(isset($objects)){
+if(isset($_GET["objects"]) || isset($_POST["objects"])){
     echo json_encode($norads);
     exit();    
 }
-else if (isset($location) && isset($object)){
+else if ($location !== null && $object !== null){
     $ele = 0;
     $count = 10;
     $latlong = get_grid_square($location);
@@ -52,7 +51,7 @@ $months = array(
 $predictions = predictPasses($object, $latdir, $lat, $longdir, $long, $ele, $count);
 
 $predicts = array();
-foreach($predictions as $prediction[]){
+foreach(($predictions ?: array()) as $prediction){
     //convert AOS date and time to ISO 8601 format
     $date = explode(" ", $prediction[0]);
     $AOS_time = "20". $date[2]."-". $months[$date[1]] . "-" . $date[0];

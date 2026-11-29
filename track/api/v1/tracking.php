@@ -1,6 +1,7 @@
 <?php
 
 date_default_timezone_set('UTC');
+require_once(__DIR__ . "/../../safe_input.php");
 require("objects.php");
 $norads=getObjects();
 $sats=array_keys($norads);
@@ -35,34 +36,13 @@ function getTrack($satellite)
 	}
 	
 	$objects=getObjects();	// get the global satellite list
+	if(trk_sat($satellite, $objects) === null) return(array());
 	$satelliteid=$objects[$satellite] . "U";
-	$cmd="timeout -s 9 2s /var/amsat/bin/predict-ptw7 -t $predict/predict.tle  -q \\!AMSAT,37,122,200, -f $satelliteid $start +$increment";
+	$argv=array("/var/amsat/bin/predict-ptw7", "-t", "$predict/predict.tle", "-q", "!AMSAT,37,122,200,", "-f", $satelliteid, $start, "+$increment");
 
 	
-	$results="";		
-
-	$ph=popen($cmd, 'r');
-	
-	if($ph == false) 
-	{ 
-		$errorStr=("Process Open Fail");
-		$count=0; 
-		
-	} else {
-	
-		stream_set_blocking($ph, false);	// no blocking calls
-		stream_set_timeout($ph, 2);		// tell the stream to wait 2 seconds for predict respond
-
-		extract(stream_get_meta_data($ph));	// extract the stream metadata array			
-		
-		while($eof === false && $timed_out===false)
-		{	
-			$results.=fread($ph, 2048);
-			
-			extract(stream_get_meta_data($ph));	// extract the stream metadata array
-		}
-		pclose($ph);
-	}
+	$results=trk_run($argv);
+	if($results === false) $results="";
 	
 	$aResults=explode("\n", $results);
 
@@ -106,39 +86,17 @@ function getPredictions($satellite)
 	if (array_key_exists($satellite, $objects))
 	{
 		$satelliteid=$objects[$satellite] . "U";
-		$cmd="/var/amsat/bin/predict-ptw7 -t $predict/predict.tle  -q \\!AMSAT,37,122,200, -f $satelliteid $start +$secs";
+		$argv=array("/var/amsat/bin/predict-ptw7", "-t", "$predict/predict.tle", "-q", "!AMSAT,37,122,200,", "-f", $satelliteid, $start, "+$secs");
 	}
 	else 
 	{
-		// debug ... echo("FAILED: Satellite $satellite <br>");
+		// debug ... echo("FAILED: Satellite " . trk_h($satellite) . " <br>");
 		return(false);
 	}
 	
 	
-	$results="";		
-
-	$ph=popen($cmd, 'r');
-	
-	if($ph == false) 
-	{ 
-		$errorStr=("Process Open Fail");
-		$count=0; 
-		
-	} else {
-	
-		stream_set_blocking($ph, false);	// no blocking calls
-		stream_set_timeout($ph, 2);		// tell the stream to wait 2 seconds for predict respond
-
-		extract(stream_get_meta_data($ph));	// extract the stream metadata array			
-		
-		while($eof === false && $timed_out===false)
-		{	
-			$results.=fread($ph, 2048);
-			
-			extract(stream_get_meta_data($ph));	// extract the stream metadata array
-		}
-		pclose($ph);
-	}
+	$results=trk_run($argv);
+	if($results === false) $results="";
 	
 	$aResults=explode("\n", $results);
 
@@ -199,6 +157,16 @@ function predictPasses($satellite, $latdir, $lat, $longdir, $lng, $ele, $count)
 		return(false);	
 	}
 
+	// Validate the observer position (Nov 2026 fix: these values used to be
+	// pasted into a shell command). Empty fields mean 0, as before.
+	$latV = trk_signed($latdir, ($lat === "" || $lat === null) ? 0 : $lat, 90);
+	$lngV = trk_signed($longdir, ($lng === "" || $lng === null) ? 0 : $lng, 180);
+	$eleV = trk_float(($ele === "" || $ele === null) ? 0 : $ele, -500, 9000);
+	$count = trk_int($count, 1, 50, 10);
+	if($latV === null || $lngV === null || $eleV === null)
+		return(false);
+	$qth = sprintf("!AMSAT,%.6F,%.6F,%d", $latV, $lngV, (int)round($eleV));
+
 	$predictions=array();
 	$start=time();
 	$failsafe=$count;	// make sure we dont get as many faux passes as the results we are looking for
@@ -206,9 +174,6 @@ function predictPasses($satellite, $latdir, $lat, $longdir, $lng, $ele, $count)
 	{
 		// debug ... echo("predictPasses count-- = $count, Satellite $satellite <br>");
 
-		if($lat== "" || $lat > 90) $lat=0;
-		if($lng=="" || $lng > 180) $lng=0;
-		if($ele=="") $ele=0;
 		
 		$satelliteid=$objects[$satellite] . "U";
 		
@@ -217,35 +182,20 @@ function predictPasses($satellite, $latdir, $lat, $longdir, $lng, $ele, $count)
 // Add timeout.  Sometimes predict gets stuck consuming 100% cpu.  
 // We don't know why JBF 18 AUG 2016
 
-		$cmd="timeout -s 9 2s /var/amsat/bin/predict-ptw7 -t $predict/predict.tle  -q \\!AMSAT," . trim($latdir) . trim($lat). "," . trim($longdir) . trim($lng) . "," . trim($ele) . " -p $satelliteid $start";
+		$argv=array("/var/amsat/bin/predict-ptw7", "-t", "$predict/predict.tle", "-q", $qth, "-p", $satelliteid, $start);
 
 
 		$results="";
 
 
-		$ph=popen($cmd, 'r');
+		$results=trk_run($argv);
 
-		if($ph == false) 
-		{ 
-			 echo("predictPasses popen FAILED: Satellite $satellite <br>");
-			return(false);	
-					
+		if($results === false)
+		{
+			return(false);
+
 		} else {
-		
-			stream_set_blocking($ph, false);	// no blocking calls
-			stream_set_timeout($ph, 2);		// tell the stream to wait 2 seconds for predict respond
 
-			$status=stream_get_meta_data($ph);	// extract the stream metadata array		
-			extract($status);
-			
-			while($eof === false && $timed_out===false)
-			{	
-				$results.=fread($ph, 2048);
-				
-				$status=stream_get_meta_data($ph);	// extract the stream metadata array		
-				extract($status);
-			}
-			pclose($ph);
 
 			$results=str_replace("HOME is null or short<br>", "", $results);
 			$ptr=strpos($results, " ");
@@ -314,7 +264,7 @@ function predictPasses($satellite, $latdir, $lat, $longdir, $lng, $ele, $count)
 				} else {   
 				
 				if(isset($trace))
-					echo_array(array("cmd" => $cmd,"temp" => $temp, "aRes" => $aRes, "aTCA" => $aTCA, "predictions" => $predictions, "trace" => $trace, "failsafe" => $failsafe, "pEnd" => $pEnd));  
+					echo_array(array("argv" => $argv,"temp" => $temp, "aRes" => $aRes, "aTCA" => $aTCA, "predictions" => $predictions, "trace" => $trace, "failsafe" => $failsafe, "pEnd" => $pEnd));  
 				
 				++$count;	// if maxel is == 0, don't penalize the user with the number of predictions
 				--$failsafe;	// decrement the failsafe counter
