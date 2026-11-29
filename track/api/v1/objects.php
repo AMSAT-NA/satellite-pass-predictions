@@ -1,1 +1,0 @@
-/var/www/www.amsat.org/track/objects.php

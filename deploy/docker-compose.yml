@@ -1,0 +1,46 @@
+# Production stack on azure193, shipped to /opt/services/satellite-pass-predictions/
+# by .github/workflows/cd.yml together with .env (generated from repository
+# variables). Traefik routes by the labels below.
+services:
+  frontend:
+    image: amsatorg.azurecr.io/satellite-pass-predictions-frontend:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      API_INTERNAL_URL: http://api/track/api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - default
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.satellite-pass-predictions-frontend.rule=Host(`${PUBLIC_HOST}`) && PathPrefix(`/track`)"
+      - "traefik.http.routers.satellite-pass-predictions-frontend.entrypoints=websecure"
+      - "traefik.http.routers.satellite-pass-predictions-frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.satellite-pass-predictions-frontend.priority=10"
+      - "traefik.http.services.satellite-pass-predictions-frontend.loadbalancer.server.port=80"
+
+  api:
+    image: amsatorg.azurecr.io/satellite-pass-predictions-api:latest
+    restart: unless-stopped
+    env_file: .env
+    # TLE file (and optionally satellites.json) kept current on the host;
+    # see the README's deployment section.
+    volumes:
+      - ./data:/data:ro
+    networks:
+      - default
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.satellite-pass-predictions-api.rule=Host(`${PUBLIC_HOST}`) && PathPrefix(`/track/api`)"
+      - "traefik.http.routers.satellite-pass-predictions-api.entrypoints=websecure"
+      - "traefik.http.routers.satellite-pass-predictions-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.satellite-pass-predictions-api.priority=20"
+      - "traefik.http.services.satellite-pass-predictions-api.loadbalancer.server.port=80"
+
+networks:
+  traefik-public:
+    external: true

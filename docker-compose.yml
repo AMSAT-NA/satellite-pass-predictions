@@ -1,0 +1,21 @@
+# Local development: http://localhost:8080/track/
+# Uses the stand-in predict from tests/ (canned passes, not real orbits),
+# because the real engine's source isn't in the repo yet (#2).
+#   docker compose up --build
+services:
+  frontend:
+    build: ./frontend/v1
+    ports:
+      - "8080:80"
+    environment:
+      API_INTERNAL_URL: http://api/track/api/v1
+    depends_on:
+      - api
+
+  api:
+    build: ./api/v1
+    ports:
+      - "8081:80"
+    volumes:
+      - ./tests/fixtures/fake-predict:/usr/local/bin/predict-ptw:ro
+      - ./tests/fixtures/predict.tle:/data/predict.tle:ro

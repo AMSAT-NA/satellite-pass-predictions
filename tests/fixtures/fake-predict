@@ -1,0 +1,40 @@
+#!/bin/sh
+# Stand-in for the AMSAT predict build, for tests and local development.
+# Logs its arguments (one bracketed field each) to $FAKE_PREDICT_LOG and
+# prints canned output in predict's format:
+#   -p (passes): a 5-minute pass starting 5 minutes after the start time,
+#                elevations 0, 20, 45, 20, 0
+#   -f (track):  one line per minute for the requested seconds,
+#                latitude i % 90, west longitude i*2 % 360
+# If the file named by $FAKE_PREDICT_MODE contains "empty", prints nothing.
+if [ -n "$FAKE_PREDICT_LOG" ]; then
+  { printf 'CALL'; for a in "$@"; do printf ' [%s]' "$a"; done; echo; } >> "$FAKE_PREDICT_LOG"
+fi
+if [ -n "$FAKE_PREDICT_MODE" ] && [ -f "$FAKE_PREDICT_MODE" ] && grep -q empty "$FAKE_PREDICT_MODE"; then
+  exit 0
+fi
+mode=""; start=""; span=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -p) mode=p; start="$3"; shift 2;;
+    -f) mode=f; start="$3"; span="$4"; shift 3;;
+  esac
+  shift
+done
+[ -z "$start" ] && start=$(date +%s)
+if [ "$mode" = p ]; then
+  i=0
+  for el in 0 20 45 20 0; do
+    t=$((start + 300 + i * 60))
+    echo "$t $(date -u -d @$t '+%a %d%b%y %H:%M:%S') $el $((100 + i * 30)) 0 0"
+    i=$((i + 1))
+  done
+else
+  n=$(( ${span#+} / 60 )); [ "$n" -gt 0 ] 2>/dev/null || n=180
+  i=0
+  while [ $i -lt $n ]; do
+    t=$((start + i * 60))
+    echo "$t $(date -u -d @$t '+%a %d%b%y %H:%M:%S') 10 100 0 $((i % 90)) $((i * 2 % 360)) 0"
+    i=$((i + 1))
+  done
+fi

@@ -1,4 +1,10 @@
 <?php
+// Maidenhead locator to latitude/longitude (south-west corner of the square).
+// Unchanged from the original; returns array(lat, lat_dir, lon, lon_dir)
+// with lon as a WEST-positive magnitude and lon_dir "+" (west) or "-" (east).
+
+if (defined('SPP_MAIDENHEAD')) return;
+define('SPP_MAIDENHEAD', 1);
 
     define("MAX_LAT",   90);
     define("MIN_LAT",  -90);

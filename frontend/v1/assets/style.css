@@ -1,0 +1,29 @@
+body { font-family: Verdana, Arial, sans-serif; font-size: 14px; margin: 0; color: #222; }
+header.site, footer.site { background: #003366; color: #fff; padding: 8px 16px; }
+header.site a, footer.site a { color: #fff; }
+footer.site { margin-top: 24px; font-size: 12px; }
+main { max-width: 960px; margin: 0 auto; padding: 8px 16px; }
+.center { text-align: center; }
+.small { font-size: 11px; }
+.h3span { font-size: 1.3em; font-weight: bold; }
+.h4span { font-size: 1.1em; font-weight: bold; }
+table.passes, table.form { margin: 12px auto; border-collapse: collapse; background: gray; }
+table.passes td, table.passes th { padding: 3px 8px; text-align: center; white-space: nowrap; font-size: 12px; border: 1px solid gray; }
+table.passes tr { background: gainsboro; }
+table.passes tr:nth-child(odd) { background: white; }
+table.passes tr.head { background: LightYellow; }
+table.passes td.caption { background: #f0f8ff; }
+table.form td { padding: 6px; background: white; }
+table.form tr.grid td { background: #f0ffff; }
+table.form tr.pos td { background: #ffefd5; }
+table.form tr.ele td { background: #f5f5f5; }
+table.form td.or { background: #ffffe0; }
+table.form td.label { text-align: right; white-space: nowrap; }
+.map { position: relative; width: 720px; height: 360px; margin: 0 auto; border: 2px solid #000; }
+.map img { display: block; }
+.map .dot, .map .qth, .map .sat { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.map .dot { color: yellow; font-size: 18px; line-height: 1; }
+.map .qth .sym { color: orange; }
+.map .qth .label { background: seashell; font-size: 10px; }
+.map .sat { background: yellow; font-size: 10px; padding: 0 2px; z-index: 4; }
+.help { max-width: 760px; margin: 0 auto; }
