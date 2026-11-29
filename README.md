@@ -61,8 +61,6 @@ Environment variables. See `.env.example`.
 | `STORE_URL` | frontend | `https://www.amsat.org` | "Full featured tracking software" link |
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie. CD sets `.amsat.org`, the domain the old site used, so locations saved on www.amsat.org/track carry over |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
-<<<<<<< HEAD
-| `PUBLIC_HOST` | deploy | — | The app's sub-domain. Traefik sends `/api/` to the API and everything else to the frontend |
 | `BANNER_FILE` | frontend | `content/banner.md` | Site banner file |
 | `APP_COMMIT_SHA` | both | — | Set by CD. Shown in the footer (short form) and reported by `health.php` |
 | `APP_DEPLOYED_AT` | frontend | — | Set by CD. Footer shows "Last updated … UTC (commit …)" when both are set |
@@ -72,9 +70,6 @@ Environment variables. See `.env.example`.
 Same approach as satellite-status. To show an announcement on both pages, create `content/banner.md` on the server: `/opt/services/satellite-pass-predictions/content/banner.md` on azure193. Markdown and raw HTML both work, and links always open in a new tab. It appears on the next page load, with no restart or deploy. Delete or empty the file to remove it. The file is never committed, and CD never touches it; `content/banner.md.example` is the template, and CD copies it next to the live file.
 
 The pages show it in an `<iframe>` (`banner.php`), so a broken banner can't break the page around it.
-=======
-| `APP_COMMIT_SHA` | api | `dev` | Set by CD; reported by `health.php` |
->>>>>>> restructure/self-contained
 
 ## Local development
 
@@ -149,18 +144,12 @@ Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
    - [ ] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
 5. **Cutover from www.amsat.org/track**
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
-<<<<<<< HEAD
-   - [ ] Add the Cloudflare redirect, watch for a few days, then disable `/track` on dallas190
-   - [ ] Document the service in amsat-it-infra (this repo owns `/opt/services/satellite-pass-predictions/`) and add an Uptime Kuma monitor on `health.php`
-   - [ ] Remove the dallas190 copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
+   - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
+   - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
 
 ## Changelog and acknowledgments
 
 Changes are recorded in [CHANGELOG](CHANGELOG), in the same format as satellite-status: add an entry under "Unreleased" in each PR, and give it a date and commit when it's merged. People who built and maintained the tool are credited in [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md). The page footer links to both.
-=======
-   - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
-   - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
->>>>>>> restructure/self-contained
 
 ## License
 
