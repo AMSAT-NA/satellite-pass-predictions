@@ -31,7 +31,7 @@ Environment variables, all optional. See `.env.example`.
 | `STORE_URL` | frontend | `https://www.amsat.org` | "Full featured tracking software" link |
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
-| `PUBLIC_HOST` | deploy | — | Host Traefik routes `/track` on |
+| `PUBLIC_HOST` | deploy | — | The app's sub-domain; Traefik routes `/track` and `/track/api` on it |
 | `APP_COMMIT_SHA` | api | `dev` | Set by CD; reported by `health.php` |
 
 ## Local development
@@ -76,7 +76,7 @@ Done in the restructure (#2):
 - [x] API documented ([docs/api.md](docs/api.md)); `lat`/`lon`/`alt`/`count`, `LOS_time`, `track.php` and `health.php` added
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow (switched off)
 
-Remaining, in order:
+Remaining, in order. Scope is deliberately limited to containerizing the app with CI/CD: the satellite-status v2 frontend is expected to take over pass prediction and tracking, so this app may be retired after that.
 
 1. **predict engine** (blocked on the source from jfitzgerald)
    - [ ] Add the ptw source under `predict/`, with its GPL notices
@@ -86,29 +86,21 @@ Remaining, in order:
 2. **Keplerian elements and satellite list on azure193**
    - [ ] Find out how tlemgr's `daily_update` builds `/var/amsat/tle/predict.tle` and `objects.php` on dallas190
    - [ ] Keep `/opt/services/satellite-pass-predictions/data/predict.tle` current on azure193 (a scheduled fetch, or a sync container in the compose file). `health.php` reports `stale` when it falls behind
-   - [ ] Have the job write `satellites.json` instead of `objects.php`, put it in the same `data/` folder and set `SATELLITES_FILE=/data/satellites.json`. Or derive the list from the elements file
+   - [ ] Have the job write `satellites.json` instead of `objects.php`, put it in the same `data/` folder and set `SATELLITES_FILE=/data/satellites.json`
 3. **GitHub and Azure setup** (same names as satellite-status)
    - [ ] Add a federated credential for this repository's `main` branch to the ACR app registration (OIDC)
    - [ ] Repository variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, `PUBLIC_HOST`, `STORE_URL`, `COOKIE_DOMAIN`
    - [ ] Repository secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
    - [ ] Set `DEPLOY_ENABLED=true` once items 1 and 2 are done
-4. **Routing**
-   - [ ] Decide how `www.amsat.org/track` reaches azure193 while the rest of www.amsat.org stays on dallas190: a Cloudflare rule for `/track*`, a reverse proxy on dallas190, or a new host name (e.g. `passes.amsat.org`) with `/track` redirected to it
-   - [ ] Keep the old URLs working: `/track/`, `/track/index.php`, `/track/satloc.php`, `/track/api/`, `/track/api/v1/passes.php`
-5. **amsat-it-infra**
-   - [ ] Document the service on azure193 (this repo owns `/opt/services/satellite-pass-predictions/`)
-   - [ ] Uptime Kuma monitor on `health.php`
-6. **Cutover**
-   - [ ] Check dallas190's access logs for outside users of `passes.php`
-   - [ ] Switch the route, watch for a few days, then disable `/track` on dallas190
+4. **Sub-domain and redirect** (the app gets its own host name, like `status.amsat.org`)
+   - [ ] Choose the sub-domain (being decided by the IT team) and set it as `PUBLIC_HOST`. The app keeps its `/track/...` paths on the new host
+   - [ ] Add the DNS record to azure193 in amsat-it-infra's Terraform, as for `status.amsat.org`
+   - [ ] Cloudflare redirect `www.amsat.org/track/*` → `https://<sub-domain>/track/*`, keeping the path and query string, so old links and API clients keep working
+5. **Cutover**
+   - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
+   - [ ] Add the Cloudflare redirect, watch for a few days, then disable `/track` on dallas190
+   - [ ] Document the service in amsat-it-infra (this repo owns `/opt/services/satellite-pass-predictions/`) and add an Uptime Kuma monitor on `health.php`
    - [ ] Remove the dallas190 copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
-7. **Hardening**
-   - [ ] Rate-limit `/track` in Traefik: each prediction can start up to 50 predict processes
-   - [ ] Run the containers as non-root with a read-only filesystem
-8. **Nice to have**
-   - [ ] OpenAPI spec for the API (satellite-status has one)
-   - [ ] Confirm `STORE_URL` and the credits text
-   - [ ] More translations (`frontend/v1/lang/`, add the code to `SPP_LANGS` in `lib/bootstrap.php`)
 
 ## Credits
 
