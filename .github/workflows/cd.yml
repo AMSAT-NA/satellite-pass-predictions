@@ -86,10 +86,9 @@ jobs:
       - name: Generate .env from repository variables
         run: |
           cat > /tmp/spp.env <<'ENVEOF'
-          PUBLIC_HOST=${{ vars.PUBLIC_HOST }}
           GPDATA_FEED_URL=${{ vars.GPDATA_FEED_URL }}
           STORE_URL=${{ vars.STORE_URL }}
-          COOKIE_DOMAIN=${{ vars.COOKIE_DOMAIN }}
+          COOKIE_DOMAIN=.amsat.org
           APP_COMMIT_SHA=${{ github.sha }}
           ENVEOF
           chmod 600 /tmp/spp.env
@@ -116,6 +115,6 @@ jobs:
 
       - name: Check the deployed API
         run: |
-          BODY=$(curl -sf --retry 12 --retry-delay 5 --retry-all-errors "https://${{ vars.PUBLIC_HOST }}/api/v1/health.php")
+          BODY=$(curl -sf --retry 12 --retry-delay 5 --retry-all-errors "https://track.amsat.org/api/v1/health.php")
           echo "$BODY"
           echo "$BODY" | jq -e --arg sha "${{ github.sha }}" '.version == $sha and (.status == "ok" or .status == "stale")'

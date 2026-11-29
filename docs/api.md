@@ -1,6 +1,6 @@
 # Satellite pass predictions API, v1
 
-Base URL: `https://<sub-domain>/api/v1/`. The sub-domain is still to be chosen. Until the cutover the API is at `https://www.amsat.org/track/api/v1/`; after it, Cloudflare redirects `www.amsat.org/track/*` to the new host without the `/track` prefix, so `…/track/api/v1/passes.php?…` keeps working.
+Base URL: `https://track.amsat.org/api/v1/`. Until the cutover the API is at `https://www.amsat.org/track/api/v1/`. After it, Cloudflare redirects `www.amsat.org/track/*` to `track.amsat.org` without the `/track` prefix, so `www.amsat.org/track/api/v1/passes.php?…` keeps working.
 
 All endpoints are `GET` (`POST` form fields work too). No authentication. Responses are JSON unless noted. Times are UTC, ISO 8601 (`2026-11-29T14:05:00Z`). Angles are degrees.
 

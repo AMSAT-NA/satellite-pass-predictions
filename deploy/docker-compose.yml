@@ -1,7 +1,7 @@
 # Production stack on azure193, shipped to /opt/services/satellite-pass-predictions/
 # by .github/workflows/cd.yml together with .env (generated from repository
-# variables). Traefik routes by the labels below: /api/ to the API, the rest
-# of the host to the frontend.
+# variables). Traefik routes track.amsat.org by the labels below: /api/ to
+# the API, everything else to the frontend.
 services:
   frontend:
     image: amsatorg.azurecr.io/satellite-pass-predictions-frontend:latest
@@ -17,7 +17,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik-public"
-      - "traefik.http.routers.satellite-pass-predictions-frontend.rule=Host(`${PUBLIC_HOST}`)"
+      - "traefik.http.routers.satellite-pass-predictions-frontend.rule=Host(`track.amsat.org`)"
       - "traefik.http.routers.satellite-pass-predictions-frontend.entrypoints=websecure"
       - "traefik.http.routers.satellite-pass-predictions-frontend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.satellite-pass-predictions-frontend.priority=10"
@@ -37,7 +37,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik-public"
-      - "traefik.http.routers.satellite-pass-predictions-api.rule=Host(`${PUBLIC_HOST}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.satellite-pass-predictions-api.rule=Host(`track.amsat.org`) && PathPrefix(`/api`)"
       - "traefik.http.routers.satellite-pass-predictions-api.entrypoints=websecure"
       - "traefik.http.routers.satellite-pass-predictions-api.tls.certresolver=letsencrypt"
       - "traefik.http.routers.satellite-pass-predictions-api.priority=20"
