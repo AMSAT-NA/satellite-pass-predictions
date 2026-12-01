@@ -124,7 +124,7 @@ Done (#2):
 - [x] Site templates (`paths.inc`, `lib/head.inc`, `lib/foot.inc`) and the missing map and grid-square JavaScript replaced with code in this repo
 - [x] API documented ([docs/api.md](docs/api.md))
 - [x] predict engine built from source in the API image: stock 2.3.1 plus Joe Fitzgerald's (KM1P) patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
-- [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow (switched off)
+- [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow
 
 Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
 
@@ -138,7 +138,6 @@ Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
    - [ ] Variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, plus `GPDATA_FEED_URL` (set). Any that are already organization variables need nothing. Optional: `STORE_URL`
    - [ ] Secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
    - [x] `GPDATA_FEED_URL`
-   - [ ] `DEPLOY_ENABLED` = `true`, last. The next push to main (or a manual run of CD) deploys
 4. **First deploy**
    - [ ] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit
    - [ ] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
