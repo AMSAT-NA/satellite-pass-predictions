@@ -131,6 +131,8 @@ jobs:
             satellite-pass-predictions-api:ci
           docker run -d --name frontend --network spp -p 8080:80 \
             -e API_INTERNAL_URL=http://api/api/v1 \
+            -e APP_COMMIT_SHA=0123456789abcdef -e APP_DEPLOYED_AT=2026-11-29T12:00:00Z \
+            -v "$PWD/tests/fixtures/banner.md:/var/www/html/content/banner.md:ro" \
             satellite-pass-predictions-frontend:ci
           for i in $(seq 30); do curl -sf http://127.0.0.1:8081/api/v1/health.php >/dev/null && break; sleep 1; done
           set -x
@@ -146,6 +148,11 @@ jobs:
             --data 'doPredict=1&satellite=ISS&lat=42.36&latdir=+&lng=71.06&longdir=+&ele=20&count=10' | grep -c '<tr><td>' | grep -qx 10
           curl -sf 'http://127.0.0.1:8080/satloc.php?satellite=ISS' | grep -q 'SPP_TRACK'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/lib/bootstrap.php)" = 403
+          # Footer and banner (banner.php needs mbstring, which the image installs)
+          curl -sf http://127.0.0.1:8080/ | grep -q '(commit 0123456)'
+          curl -sf http://127.0.0.1:8080/ | grep -q '<iframe id="site-banner"'
+          curl -sf http://127.0.0.1:8080/banner.php | grep -q '<strong>CI banner:</strong>'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/content/banner.md)" = 403
 
       - name: Smoke test the real predict engine
         run: |

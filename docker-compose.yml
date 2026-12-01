@@ -10,6 +10,9 @@ services:
       - "8080:80"
     environment:
       API_INTERNAL_URL: http://api/api/v1
+    # Create frontend/v1/content/banner.md to try the banner (gitignored).
+    volumes:
+      - ./frontend/v1/content:/var/www/html/content:ro
     depends_on:
       - api
 

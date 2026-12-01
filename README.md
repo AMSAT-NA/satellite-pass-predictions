@@ -2,7 +2,7 @@
 
 AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>; moving to <https://track.amsat.org>.
 
-> **Status:** runs as two containers, following [satellite-status](https://github.com/AMSAT-NA/satellite-status), with the predict engine built from source. Not deployed from this repo yet; the live site still runs the old code on dallas190. What's left is in the [to-do list](#to-do-dockerized-deployment-on-azure193).
+> **Status:** live at <https://track.amsat.org> since 2026-12-01: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
 
 ## Repository structure
 
@@ -12,7 +12,9 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`, `index.php`. `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
 | `api/v1/predict/` | The predict engine's source: stock PREDICT 2.3.1, AMSAT's patches and the build script. See [its README](api/v1/predict/README.md) |
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
+| `frontend/v1/banner.php`, `content/` | Site banner (see [below](#site-banner)) |
 | `docs/api.md` | [API documentation](docs/api.md) |
+| `CHANGELOG`, `ACKNOWLEDGMENTS.md` | [Changelog](CHANGELOG) and [acknowledgments](ACKNOWLEDGMENTS.md), linked from the page footer |
 | `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
 | `docker-compose.yml` | Local development stack |
 | `deploy/docker-compose.yml` | Production stack for azure193, shipped by CD |
@@ -59,7 +61,15 @@ Environment variables. See `.env.example`.
 | `STORE_URL` | frontend | `https://www.amsat.org` | "Full featured tracking software" link |
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie. CD sets `.amsat.org`, the domain the old site used, so locations saved on www.amsat.org/track carry over |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
-| `APP_COMMIT_SHA` | api | `dev` | Set by CD; reported by `health.php` |
+| `BANNER_FILE` | frontend | `content/banner.md` | Site banner file |
+| `APP_COMMIT_SHA` | both | — | Set by CD. Shown in the footer (short form) and reported by `health.php` |
+| `APP_DEPLOYED_AT` | frontend | — | Set by CD. Footer shows "Last updated … UTC (commit …)" when both are set |
+
+## Site banner
+
+Same approach as satellite-status. To show an announcement on both pages, create `content/banner.md` on the server: `/opt/services/satellite-pass-predictions/content/banner.md` on azure193. Markdown and raw HTML both work, and links always open in a new tab. It appears on the next page load, with no restart or deploy. Delete or empty the file to remove it. The file is never committed, and CD never touches it; `content/banner.md.example` is the template, and CD copies it next to the live file.
+
+The pages show it in an `<iframe>` (`banner.php`), so a broken banner can't break the page around it.
 
 ## Local development
 
@@ -90,7 +100,8 @@ Starts both apps under PHP's built-in server with the stand-in predict and check
 - rejection of injection attempts
 - the feed sync: OMM to TLE conversion against a reference TLE, checksums, skipped records, aborted runs leaving files untouched
 - the prediction page, the tracking map and the saved-location cookie
-- that `lib/`, `lang/` and `docker/` are never served
+- the footer and the site banner
+- that `lib/`, `lang/`, `content/` and `docker/` are never served
 
 Needs PHP 8 with the default extensions, plus GNU `timeout` and `date`.
 
@@ -123,17 +134,21 @@ Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
    - [ ] DNS: `track` CNAME to `azure193.amsat.org`, proxied, in `terraform/resources/servers/azure193/dns.tf`, like `status`
    - [ ] Document the service on azure193: this repo's CD owns `/opt/services/satellite-pass-predictions/`, so the infra deploy must not touch it
 3. **Azure, and this repository's settings** (same names and values as satellite-status)
-   - [ ] Federated credential `satellite-pass-predictions-main` on the `amsat-github-acr-push` app registration (amsat-it-infra `docs/runbooks/add-oidc-repo.md`)
-   - [ ] Variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, plus `GPDATA_FEED_URL` (set). Any that are already organization variables need nothing. Optional: `STORE_URL`
-   - [ ] Secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
+   - [x] Federated credential `satellite-pass-predictions-main` on the `amsat-github-acr-push` app registration (amsat-it-infra `docs/runbooks/add-oidc-repo.md`; the subject includes the org and repo IDs)
+   - [x] Variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, plus `GPDATA_FEED_URL` (set). Any that are already organization variables need nothing. Optional: `STORE_URL`
+   - [x] Secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
    - [x] `GPDATA_FEED_URL`
 4. **First deploy**
-   - [ ] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit
+   - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
    - [ ] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
 5. **Cutover from www.amsat.org/track**
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
    - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
    - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
+
+## Changelog and acknowledgments
+
+Changes are recorded in [CHANGELOG](CHANGELOG), in the same format as satellite-status: add an entry under "Unreleased" in each PR, and give it a date and commit when it's merged. People who built and maintained the tool are credited in [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md). The page footer links to both.
 
 ## License
 

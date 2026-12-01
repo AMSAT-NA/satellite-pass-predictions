@@ -1,7 +1,12 @@
 body { font-family: Verdana, Arial, sans-serif; font-size: 14px; margin: 0; color: #222; }
 header.site, footer.site { background: #003366; color: #fff; padding: 8px 16px; }
 header.site a, footer.site a { color: #fff; }
-footer.site { margin-top: 24px; font-size: 12px; }
+footer.site { margin-top: 24px; font-size: 14px; text-align: center; background: none; color: #222; border-top: 1px solid #ccc; }
+footer.site p { margin: 8px 0; }
+footer.site a { color: #888; }
+footer.site a.support { display: inline-block; padding: 6px 12px; background: #648fff; color: #fff; text-decoration: none; border-radius: 4px; font-size: 16px; }
+footer.site p.meta { font-size: 12px; color: #888; }
+iframe.banner { display: block; border: 0; width: 100%; max-width: 760px; height: 0; margin: 8px auto; }
 main { max-width: 960px; margin: 0 auto; padding: 8px 16px; }
 .center { text-align: center; }
 .small { font-size: 11px; }

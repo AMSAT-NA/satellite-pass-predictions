@@ -15,6 +15,9 @@ export FAKE_PREDICT_MODE="$WORK/predict.mode"
 export API_INTERNAL_URL="http://127.0.0.1:$PORT/api/v1"
 export TEST_BASE_URL="http://127.0.0.1:$PORT"
 export TEST_WORK="$WORK"
+export BANNER_FILE="$WORK/banner.md"
+export APP_COMMIT_SHA=0123456789abcdef0123456789abcdef01234567
+export APP_DEPLOYED_AT=2026-11-29T12:34:56Z
 cp "$ROOT/tests/fixtures/predict.tle" "$PREDICT_TLE"
 
 # The frontend calls the API on the same server, so it needs more than one worker.
