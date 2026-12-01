@@ -1,0 +1,177 @@
+name: CI
+
+# Called by cd.yml on every push and pull request.
+on:
+  workflow_call:
+
+jobs:
+
+  # The PHP version every job runs on, read from the two Dockerfiles so CI
+  # tests what production runs. Bumping PHP is only the two FROM lines.
+  php-version:
+    runs-on: ubuntu-latest
+    outputs:
+      php: ${{ steps.read.outputs.php }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Read the PHP version from the Dockerfiles
+        id: read
+        run: |
+          read_version() { sed -nE 's/^FROM php:([0-9]+\.[0-9]+)-apache.*$/\1/p' "$1" | head -n1; }
+          API=$(read_version api/v1/Dockerfile)
+          FRONTEND=$(read_version frontend/v1/Dockerfile)
+          echo "api/v1: php:${API:-?}-apache, frontend/v1: php:${FRONTEND:-?}-apache"
+          if [ -z "$API" ] || [ "$API" != "$FRONTEND" ]; then
+            echo "::error title=php-version::api/v1 and frontend/v1 must both use FROM php:MAJOR.MINOR-apache with the same version"
+            exit 1
+          fi
+          echo "php=$API" >> "$GITHUB_OUTPUT"
+
+  lint:
+    needs: php-version
+    runs-on: ubuntu-latest
+    container: php:${{ needs.php-version.outputs.php }}-cli
+    steps:
+      - uses: actions/checkout@v6
+      - name: PHP syntax
+        run: |
+          status=0
+          for f in $(find . -name '*.php' -not -path './.git/*'); do php -l "$f" >/dev/null || status=1; done
+          exit $status
+      - name: No extract() of request data, no raw shell calls outside spp_run()
+        run: |
+          code() { grep -vE '^[^:]+:[0-9]+:\s*(//|\*|#)'; }   # skip comment lines
+          if grep -rnE '\bextract\s*\(' --include='*.php' api frontend tests | code; then
+            echo "::error title=lint::extract() is not allowed (see api/v1/lib/input.php)"; exit 1
+          fi
+          if grep -rnE '\b(popen|proc_open|shell_exec|system|passthru|exec)\s*\(' --include='*.php' api frontend | grep -v '^api/v1/lib/input.php:' | code; then
+            echo "::error title=lint::run programs only through spp_run() in api/v1/lib/input.php"; exit 1
+          fi
+
+  # The real GP feed: GPDATA_FEED_URL (repository variable, shared with
+  # satellite-status) must serve a feed the sync accepts -- including
+  # orbital elements, which satellite-status doesn't need. Skipped with a
+  # warning until the variable is set.
+  check-feed:
+    needs: php-version
+    runs-on: ubuntu-latest
+    container: php:${{ needs.php-version.outputs.php }}-cli
+    env:
+      GPDATA_FEED_URL: ${{ vars.GPDATA_FEED_URL }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: GPDATA_FEED_URL serves a usable feed
+        run: |
+          if [ -z "$GPDATA_FEED_URL" ]; then
+            echo "::warning title=check-feed::GPDATA_FEED_URL is not set; skipping the live feed check"
+            exit 0
+          fi
+          mkdir -p /tmp/feed
+          PREDICT_TLE=/tmp/feed/predict.tle SATELLITES_FILE=/tmp/feed/satellites.json \
+            php api/v1/docker/bin/feed-sync.php | tee /tmp/feed/result.json
+          php -r '$r = json_decode(file_get_contents("/tmp/feed/result.json"), true)["feed_sync"];
+            if ($r["status"] !== "ok") { echo "::error title=check-feed::", $r["message"], "\n"; exit(1); }
+            echo "OK: ", $r["satellites"], " satellites with elements, ", $r["skipped"], " records skipped\n";
+            foreach ($r["skipped_records"] as [$n, $why]) echo "  skipped: $n ($why)\n";
+            // Compared with the list dallas190 serves today (objects.php, Nov 2026)
+            $feed = json_decode(file_get_contents("/tmp/feed/satellites.json"), true);
+            $old = json_decode(file_get_contents("tests/fixtures/satellites.json"), true);
+            $only = fn($a, $b) => array_diff_key($a, $b);
+            echo "In the feed, not on dallas190 (", count($only($feed, $old)), "): ", implode(", ", array_keys($only($feed, $old))), "\n";
+            echo "On dallas190, not in the feed (", count($only($old, $feed)), "): ", implode(", ", array_keys($only($old, $feed))), "\n";
+            $moved = array_filter(array_intersect_key($feed, $old), fn($id, $n) => $old[$n] !== $id, ARRAY_FILTER_USE_BOTH);
+            foreach ($moved as $n => $id) echo "  NORAD number differs: $n feed $id, dallas190 {$old[$n]}\n";'
+
+  tests:
+    needs: php-version
+    runs-on: ubuntu-latest
+    container: php:${{ needs.php-version.outputs.php }}-cli
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run tests (API and frontend against the stand-in predict)
+        run: tests/run.sh
+
+  # Builds both images and runs them together with the stand-in predict
+  # mounted, then checks the health endpoint, a prediction and the pages.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build api image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./api/v1
+          load: true
+          tags: satellite-pass-predictions-api:ci
+          pull: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./frontend/v1
+          load: true
+          tags: satellite-pass-predictions-frontend:ci
+          pull: true
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Smoke test the images
+        run: |
+          docker network create spp
+          # Real entrypoint: the feed sync fills /data from the fixture feed
+          # before the API reports healthy.
+          docker run -d --name api --network spp -p 8081:80 \
+            -e GPDATA_FEED_URL=/fixtures/gp-feed.json \
+            -v "$PWD/tests/fixtures/fake-predict:/usr/local/bin/predict-ptw:ro" \
+            -v "$PWD/tests/fixtures/gp-feed.json:/fixtures/gp-feed.json:ro" \
+            satellite-pass-predictions-api:ci
+          docker run -d --name frontend --network spp -p 8080:80 \
+            -e API_INTERNAL_URL=http://api/api/v1 \
+            satellite-pass-predictions-frontend:ci
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8081/api/v1/health.php >/dev/null && break; sleep 1; done
+          set -x
+          curl -sf http://127.0.0.1:8081/api/v1/health.php | jq -e '.status == "ok" and .feed_sync.status == "ok" and .satellites == 30'
+          docker top api -eo pid,user,args | grep -E 'www-data +supercronic' >/dev/null
+          curl -sf 'http://127.0.0.1:8081/api/v1/passes.php?location=FN42&object=ISS' | jq -e 'length == 10'
+          curl -sf 'http://127.0.0.1:8081/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/lib/config.php)" = 403
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/docker/crontab); test "$code" = 403 -o "$code" = 404
+          curl -sf http://127.0.0.1:8081/api/ | grep -q 'passes.php'
+          curl -sf http://127.0.0.1:8080/ | grep -q '<option value="ISS"'
+          curl -sf -X POST http://127.0.0.1:8080/index.php \
+            --data 'doPredict=1&satellite=ISS&lat=42.36&latdir=+&lng=71.06&longdir=+&ele=20&count=10' | grep -c '<tr><td>' | grep -qx 10
+          curl -sf 'http://127.0.0.1:8080/satloc.php?satellite=ISS' | grep -q 'SPP_TRACK'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/lib/bootstrap.php)" = 403
+
+      - name: Smoke test the real predict engine
+        run: |
+          # The image's own engine (no stand-in), on elements the feed sync
+          # converts from the fixture feed. The orbits are synthetic but
+          # valid, so predict computes real passes and tracks for them.
+          docker run -d --name api-real -p 8082:80 \
+            -e GPDATA_FEED_URL=/fixtures/gp-feed.json \
+            -v "$PWD/tests/fixtures/gp-feed.json:/fixtures/gp-feed.json:ro" \
+            satellite-pass-predictions-api:ci
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8082/api/v1/health.php >/dev/null && break; sleep 1; done
+          set -x
+          docker exec api-real /usr/local/bin/predict-ptw -t /data/predict.tle -q '!AMSAT,42.36,71.06,20' -p 07530U "$(date +%s)" | head -3
+          curl -sf http://127.0.0.1:8082/api/v1/health.php | jq -e '.status == "ok" and .predict == true'
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=AO-07&lat=42.36&lon=-71.06&count=5' \
+            | jq -e 'length == 5 and all(.[]; (.AOS_time | test("^\\d{4}-\\d\\d-\\d\\dT")) and .max_elevation > 0 and .LOS_time > .AOS_time)'
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?location=FN42&object=UO-11' | jq -e 'length == 10'
+          curl -sf 'http://127.0.0.1:8082/api/v1/track.php?object=AO-07' \
+            | jq -e '(.points | length) >= 180 and all(.points[]; .lat >= -90 and .lat <= 90 and .lon >= -180 and .lon <= 180)'
+          # 200-satellite patch: satellites 25 and 30 in the file are found
+          # (stock predict stops reading after 24)
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=TechnoSat&location=FN42&count=1' | jq -e 'length == 1'
+          curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=S-Net%20C&location=FN42&count=1' | jq -e 'length == 1'
+          # Engine source isn't served
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8082/api/v1/predict/build.sh); test "$code" = 403 -o "$code" = 404
+
+      - name: Container logs
+        if: failure()
+        run: docker logs api; docker logs api-real; docker logs frontend

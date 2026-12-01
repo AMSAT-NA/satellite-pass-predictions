@@ -1,0 +1,23 @@
+# Local development: http://localhost:8080/ (API on http://localhost:8081/api/v1/)
+#   docker compose up --build
+# The API image builds and runs the real predict engine. By default the
+# feed sync reads the fixture feed (synthetic orbits); set GPDATA_FEED_URL
+# to the real AMSAT GP feed for real predictions.
+services:
+  frontend:
+    build: ./frontend/v1
+    ports:
+      - "8080:80"
+    environment:
+      API_INTERNAL_URL: http://api/api/v1
+    depends_on:
+      - api
+
+  api:
+    build: ./api/v1
+    ports:
+      - "8081:80"
+    environment:
+      GPDATA_FEED_URL: ${GPDATA_FEED_URL:-/fixtures/gp-feed.json}
+    volumes:
+      - ./tests/fixtures/gp-feed.json:/fixtures/gp-feed.json:ro

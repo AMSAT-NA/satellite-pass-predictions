@@ -1,0 +1,313 @@
+AMSAT "ptw" changes to KD2BD PREDICT 2.3.1 (Joe Fitzgerald, KM1P, Dec 2024), as
+built into predict-ptw7/predict-ptw8 on dallas190:
+
+  - NUM_SATS: the satellite table holds 200 entries instead of 24, so one
+    elements file can carry AMSAT's whole list.
+  - -q '!name,lat,lon,alt': the observer location can be given inline
+    instead of as a QTH file (latitude north-positive, longitude
+    west-positive, altitude in metres).
+
+Extracted from /home/jfitzgerald/ptw6/predict-2.3.1/predict.c against the
+stock 2.3.1 tarball; whitespace kept as in the original. Licensed under
+the GNU GPL, version 2 or later, like PREDICT itself.
+
+--- a/predict.c
++++ b/predict.c
+@@ -45,6 +45,11 @@
+   #endif
+ #endif
+ 
++
++/*  The following is used for predict*/
++
++#define NUM_SATS      (200)                   // Old default was 24. ptw
++
+ /* Constants used by SGP4/SDP4 code */
+ 
+ #define	km2mi		0.621371		/* km to miles */
+@@ -129,6 +134,7 @@
+ #define VISIBLE_FLAG           0x002000
+ #define SAT_ECLIPSED_FLAG      0x004000
+ 
++
+ struct	{  char line1[70];
+ 	   char line2[70];
+ 	   char name[25];
+@@ -147,7 +153,7 @@
+ 	   double nddot6;
+   	   double bstar;
+ 	   unsigned orbitnum;
+-	}  sat[24];
++	}  sat[NUM_SATS];
+ 
+ struct	{  char callsign[17];
+ 	   double stnlat;
+@@ -169,7 +175,7 @@
+ 	   unsigned char dayofweek[10];
+ 	   int phase_start[10];
+ 	   int phase_end[10];
+-	}  sat_db[24];
++	}  sat_db[NUM_SATS];
+ 
+ /* Global variables for sharing data among functions... */
+ 
+@@ -206,17 +212,17 @@
+ /* The following variables are used by the socket server.  They
+    are updated in the MultiTrack() and SingleTrack() functions. */
+ 
+-char	visibility_array[24], tracking_mode[30];
++char	visibility_array[NUM_SATS], tracking_mode[30];
+ 
+-float	az_array[24], el_array[24], long_array[24], lat_array[24],
+-	footprint_array[24], range_array[24], altitude_array[24],
+-	velocity_array[24], eclipse_depth_array[24], phase_array[24],
+-	squint_array[24];
++float	az_array[NUM_SATS], el_array[NUM_SATS], long_array[NUM_SATS], lat_array[NUM_SATS],
++	footprint_array[NUM_SATS], range_array[NUM_SATS], altitude_array[NUM_SATS],
++	velocity_array[NUM_SATS], eclipse_depth_array[NUM_SATS], phase_array[NUM_SATS],
++	squint_array[NUM_SATS];
+ 
+-double	doppler[24], nextevent[24];
++double	doppler[NUM_SATS], nextevent[NUM_SATS];
+ 
+-long	aos_array[24];
+-unsigned orbitnum_array[24];
++long	aos_array[NUM_SATS];
++unsigned orbitnum_array[NUM_SATS];
+ 
+ unsigned short portbase=0;
+ 
+@@ -2458,7 +2464,7 @@
+ 
+ 			/* Do a simple search for the matching satellite name */
+ 
+-			for (i=0; i<24; i++)
++			for (i=0; i<NUM_SATS; i++)
+ 			{
+ 				if ((strncmp(satname,sat[i].name,25)==0) || (atol(satname)==sat[i].catnum))
+ 				{
+@@ -2487,7 +2493,7 @@
+ 
+ 			/* Do a simple search for the matching satellite name */
+ 
+-			for (i=0; i<24; i++)
++			for (i=0; i<NUM_SATS; i++)
+ 			{
+ 				if ((strncmp(satname,sat[i].name,25)==0) || (atol(satname)==sat[i].catnum))
+ 				{
+@@ -2514,7 +2520,7 @@
+ 
+ 			/* Do a simple search for the matching satellite name */
+ 
+-			for (i=0; i<24; i++)
++			for (i=0; i<NUM_SATS; i++)
+ 			{
+ 				if ((strncmp(satname,sat[i].name,25)==0) || (atol(satname)==sat[i].catnum))
+ 				{
+@@ -2535,7 +2541,7 @@
+ 		{
+ 			buff[0]=0;
+ 
+-			for (i=0; i<24; i++)
++			for (i=0; i<NUM_SATS; i++)
+ 			{
+ 				if (sat[i].name[0]!=0)
+ 					strcat(buff,sat[i].name);
+@@ -3086,37 +3092,54 @@
+ 	int x=0, y, z, entry=0, max_entries=10, transponders=0;
+ 	char flag=0, match, str[20], name[80], line1[80], line2[80];
+ 
+-	fd=fopen(qthfile,"r");
+-	
+-	if (fd!=NULL)
++
++	if (qthfile[0] == '!')
++	    {
++	      if (sscanf(qthfile+1,"%16[^,],%lf,%lf,%d", qth.callsign, &qth.stnlat, &qth.stnlong, &qth.stnalt) == 4)
++	      {
++	          obs_geodetic.lat=qth.stnlat*deg2rad;
++	          obs_geodetic.lon=-qth.stnlong*deg2rad;
++	          obs_geodetic.alt=((double)qth.stnalt)/1000.0;
++	          obs_geodetic.theta=0.0;
++                  flag=1;
++																				                }
++        }
++
++	else
+ 	{
+-		fgets(qth.callsign,16,fd);
+-		qth.callsign[strlen(qth.callsign)-1]=0;
++		fd=fopen(qthfile,"r");
++	
++		if (fd!=NULL)
++		{
++	            fgets(qth.callsign,16,fd);
++		    qth.callsign[strlen(qth.callsign)-1]=0;
+ 
+-		fgets(str,20,fd);
+-		qth.stnlat=ReadBearing(str);
++		    fgets(str,20,fd);
++		    qth.stnlat=ReadBearing(str);
+ 
+-		fgets(str,20,fd);
+-		qth.stnlong=ReadBearing(str);
++		    fgets(str,20,fd);
++		    qth.stnlong=ReadBearing(str);
+ 
+-		fgets(str,20,fd);
+-		qth.stnalt=atoi(str);
++		    fgets(str,20,fd);
++		    qth.stnalt=atoi(str);
+ 
+-		fclose(fd);
++		    fclose(fd);
+ 
+-		obs_geodetic.lat=qth.stnlat*deg2rad;
+-		obs_geodetic.lon=-qth.stnlong*deg2rad;
+-		obs_geodetic.alt=((double)qth.stnalt)/1000.0;
+-		obs_geodetic.theta=0.0;
++		    obs_geodetic.lat=qth.stnlat*deg2rad;
++		    obs_geodetic.lon=-qth.stnlong*deg2rad;
++		    obs_geodetic.alt=((double)qth.stnalt)/1000.0;
++		    obs_geodetic.theta=0.0;
+ 
+-		flag=1;
++		    flag=1;
++		}
++	
+ 	}
+ 
+ 	fd=fopen(tlefile,"r");
+ 
+ 	if (fd!=NULL)
+ 	{
+-		while (x<24 && feof(fd)==0)
++		while (x<NUM_SATS && feof(fd)==0)
+ 		{
+ 			/* Initialize variables */
+ 
+@@ -3185,7 +3208,7 @@
+ 
+ 				/* Search for match */
+ 
+-				for (y=0, match=0; y<24 && match==0; y++)
++				for (y=0, match=0; y<NUM_SATS && match==0; y++)
+ 				{
+ 					if (catnum==sat[y].catnum)
+ 					{
+@@ -3371,7 +3394,7 @@
+ 
+ 	fd=fopen(tlefile,"w");
+ 
+-	for (x=0; x<24; x++)
++	for (x=0; x<NUM_SATS; x++)
+ 	{
+ 		/* Convert numeric orbital data to ASCII TLE format */
+ 
+@@ -3396,7 +3419,7 @@
+ 
+ 	fd=fopen(dbfile,"w");
+ 
+-	for (x=0; x<24; x++)
++	for (x=0; x<NUM_SATS; x++)
+ 	{
+ 		if (sat_db[x].name[0]==0)
+ 			fprintf(fd,"%s\n",sat[x].name);
+@@ -3645,7 +3668,7 @@
+ 	   set if this function is invoked via the command line. */
+ 
+ 	char line1[80], line2[80], str0[80], str1[80], str2[80],
+-	     filename[70], interactive=0, savecount=0, updated[24]={0};
++	     filename[70], interactive=0, savecount=0, updated[NUM_SATS]={0};
+ 
+ 	float database_epoch=0.0, tle_epoch=0.0, database_year, tle_year;
+ 	int i, success=0, kepcount=0, updatecount=0;
+@@ -3723,9 +3746,9 @@
+ 					/* Scan for object number in datafile to see
+ 					   if this is something we're interested in */
+ 
+-					for (i=0; (i<24 && sat[i].catnum!=atol(SubString(line1,2,6))); i++);
++					for (i=0; (i<NUM_SATS && sat[i].catnum!=atol(SubString(line1,2,6))); i++);
+ 
+-					if (i!=24)
++					if (i!=NUM_SATS)
+ 					{
+ 						/* We found it!  Check to see if it's more
+ 						   recent than the data we already have. */
+@@ -3785,7 +3808,7 @@
+ 				mvprintw(3,35,"Updated:\n\n\n\n\n");
+ 				attrset(COLOR_PAIR(3)|A_BOLD);
+ 
+-				for (i=0; i<24; i++)
++				for (i=0; i<NUM_SATS; i++)
+ 				{
+ 					if (updated[i])
+ 					{
+@@ -3808,7 +3831,7 @@
+ 					mvprintw(19,21,"  Only 1 satellite was updated.");
+ 				else
+ 				{
+-					if (updatecount==24)
++					if (updatecount==NUM_SATS)
+ 						mvprintw(19,21,"  All 24 satellites were updated!");
+ 					else
+ 						mvprintw(19,21,"%u out of 24 satellites were updated.",updatecount);
+@@ -5234,7 +5257,7 @@
+ 
+ 	x=Select();
+ 
+-	while (x>=0 && x<24)
++	while (x>=0 && x<NUM_SATS)
+ 	{
+ 		if (sat[x].meanmo!=0.0)
+ 		{
+@@ -6243,10 +6266,10 @@
+ 	   for the Sun and Moon are also displayed. */
+ 
+ 	int		x, y, z, ans, ret=0;
+-	unsigned char	satindex[24], inrange[24], sunstat=0, ok2predict[24];
++	unsigned char	satindex[NUM_SATS], inrange[NUM_SATS], sunstat=0, ok2predict[NUM_SATS];
+ 	char		alstr[3][80];
+-	double		aos[24], aos2[24], temptime,
+-			nextcalctime=0.0, los[24], aoslos[24];
++	double		aos[NUM_SATS], aos2[NUM_SATS], temptime,
++			nextcalctime=0.0, los[NUM_SATS], aoslos[NUM_SATS];
+ 
+ 	if (xterm)
+ 		fprintf(stderr,"\033]0;PREDICT: Multi-Satellite Tracking Mode\007");
+@@ -6272,7 +6295,7 @@
+ 
+ 	mvprintw(4,0," Satellite  Az   El %s  %s  Range  | Satellite  Az   El %s  %s  Range   ",(io_lat=='N'?"LatN":"LatS"),(io_lon=='W'?"LonW":"LonE"),(io_lat=='N'?"LatN":"LatS"),(io_lon=='W'?"LonW":"LonE"));
+ 
+-	for (x=0; x<24; x++)
++	for (x=0; x<NUM_SATS; x++)
+ 	{
+ 		if (Geostationary(x)==0 && AosHappens(x)==1 && Decayed(x,0.0)!=1)
+ 			ok2predict[x]=1;
+@@ -7525,7 +7548,7 @@
+  
+ 	/* Do a simple search for the matching satellite name */
+ 
+-	for (z=0; z<24; z++)
++	for (z=0; z<NUM_SATS; z++)
+ 	{
+ 		if ((strcmp(sat[z].name,satname)==0) || (atol(satname)==sat[z].catnum))
+ 		{
+@@ -7650,7 +7673,7 @@
+ 
+ 	/* Do a simple search for the matching satellite name */
+ 
+-	for (z=0; z<24; z++)
++	for (z=0; z<NUM_SATS; z++)
+ 	{
+ 		if ((strcmp(sat[z].name,satname)==0) || (atol(satname)==sat[z].catnum))
+ 		{
+@@ -7743,7 +7766,7 @@
+ 
+ 	/* Do a simple search for the matching satellite name */
+ 
+-	for (z=0; z<24; z++)
++	for (z=0; z<NUM_SATS; z++)
+ 	{
+ 		if ((strcmp(sat[z].name,satname)==0) || (atol(satname)==sat[z].catnum))
+ 		{
