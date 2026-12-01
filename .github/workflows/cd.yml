@@ -3,9 +3,7 @@ name: CD
 # Same shape as AMSAT-NA/satellite-status: CI on every push and PR; on main,
 # push images to ACR, write .env and the compose file to azure193, restart.
 #
-# Deployment is OFF until the repository variable DEPLOY_ENABLED is "true".
-# It stays off until the image contains the predict engine (#2). The
-# variables and secrets it needs are listed in the README.
+# The variables and secrets it needs are listed in the README.
 on:
   push:
     branches: ["**"]
@@ -24,7 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: ci
     if: |
-      vars.DEPLOY_ENABLED == 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
