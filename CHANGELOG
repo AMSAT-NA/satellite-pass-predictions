@@ -7,25 +7,26 @@ original launch date isn't recorded.
 
 CHANGE LOG:
 Unreleased:
-    - Restructured into frontend/v1/ (pages at /) and api/v1/ (API at
-      /api/v1/) containers following satellite-status, with CI and CD
-      deploying to track.amsat.org on azure193.
-      The www.amsat.org site templates, and the tracking-map and grid-square
-      JavaScript they supplied, are replaced with code in this repository.
-      (PR #4)
-    - The satellite list and Keplerian elements now come from the AMSAT GP
-      feed (GPDATA_FEED_URL, the feed satellite-status uses), synced at
-      start and twice a day, instead of tlemgr's jobs on dallas190. The
-      list differs slightly; see the README. (PR #4)
-    - The predict engine is built from source in the API image: stock
-      PREDICT 2.3.1 plus the AMSAT patch recovered from dallas190 and
-      checked against predict-ptw8. (PR #4)
-    - API: lat/lon/alt/count parameters and LOS_time on passes.php; new
-      track.php and health.php; errors return HTTP 400/503 with the same
-      [] body. The two original calls return the same data. (PR #4)
     - Footer with deploy date and commit, and Acknowledgments, API and
       Changelog links; site banner edited on the server, as on
       satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)
+2026-12-01:
+    - Restructured into frontend/v1/ (pages at /) and api/v1/ (API at
+      /api/v1/) containers following satellite-status, with CI and CD
+      deploying to track.amsat.org on azure193. First deployed 2026-12-01.
+      The www.amsat.org site templates, and the tracking-map and grid-square
+      JavaScript they supplied, are replaced with code in this repository.
+      (PR #4, commit 4f12d4a)
+    - The satellite list and Keplerian elements now come from the AMSAT GP
+      feed (GPDATA_FEED_URL, the feed satellite-status uses), synced at
+      start and twice a day, instead of tlemgr's jobs on dallas190. The
+      list differs slightly; see the README. (PR #4, commit 4f12d4a)
+    - The predict engine is built from source in the API image: stock
+      PREDICT 2.3.1 plus the AMSAT patch recovered from dallas190 and
+      checked against predict-ptw8. (PR #4, commit 4f12d4a)
+    - API: lat/lon/alt/count parameters and LOS_time on passes.php; new
+      track.php and health.php; errors return HTTP 400/503 with the same
+      [] body. The two original calls return the same data. (PR #4, commit 4f12d4a)
 2026-11-29:
     - Security fix to input handling on www.amsat.org/track: no extract()
       of request data, validated positions and satellite names, escaped
