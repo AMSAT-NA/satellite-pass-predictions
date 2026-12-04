@@ -17,6 +17,8 @@ On dallas190 the engine was `/var/amsat/bin/predict-ptw8`, built on 2024-12-19 f
 - Rebuilt on dallas190 from the current tree, the binary gave output identical to `predict-ptw8` for ISS, SO-50 and AO-91: a pass prediction and a 3-hour track each, in the app's argument format.
 - Built here (stock tarball + patches + `build.sh`), it gives the same output as a direct build of the patched tree.
 
+Check on 2026-12-04, the engine in the deployed API image against `predict-ptw8` on dallas190: [`tools/compare-engine.sh`](../../../tools/compare-engine.sh) ran pass predictions from four locations and a 3-hour track for every satellite in the production elements file (one snapshot of `/data/predict.tle`, used on both machines, fixed start time). The two outputs were identical (same line count and SHA-256).
+
 ## License
 
 **This folder is licensed differently from the rest of the repository.** PREDICT is free software under the GNU General Public License, version 2 or (at your option) any later version. Everything in this folder (the stock tarball, AMSAT's patches and `build.sh`) is distributed under those terms; the license text is [`COPYING`](COPYING) here, and also inside the tarball. The rest of the repository is MIT-licensed. That's possible because the application runs the engine as a separate program and never links to or includes its code.
