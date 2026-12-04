@@ -31,7 +31,7 @@ iframe.banner { display: block; border: 0; width: 100%; height: 0; margin: 4px a
 
 /* The classic pages show the instructions and the form in italic bold navy
    (the old template left an <h2> open around them). */
-.lead { color: #191970; font-style: italic; font-weight: bold; font-size: 16pt; }
+.lead { color: #191970; font-style: italic; font-weight: bold; font-size: 11pt; }
 .classic, .classic td { color: #191970; font-style: italic; font-weight: bold; }
 .classic a { font-style: italic; }
 .classic .small { font-weight: bold; }

@@ -67,7 +67,7 @@ Environment variables. See `.env.example`.
 
 ## Look
 
-The pages keep the classic www.amsat.org/track look: the layout and colours of the old site template (`amsat-new`), in `frontend/v1/assets/style.css`, with the AMSAT `favicon.ico`. The masthead normally shows a picture. Save the old site's `https://amsat.org/amsat-new/fahnen/4.jpg` as `frontend/v1/assets/header.jpg` and the pages use it, with the title in black as before. Without it the masthead is dark blue with the title in white.
+The pages keep the classic www.amsat.org/track look: the layout and colours of the old site template (`amsat-new`), in `frontend/v1/assets/style.css`, with the AMSAT `favicon.ico`. The masthead picture is `frontend/v1/assets/header.jpg`, the old site's `fahnen/4.jpg`. If it's removed, the masthead falls back to dark blue with the title in white.
 
 ## Site banner
 

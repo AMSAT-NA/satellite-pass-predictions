@@ -9,9 +9,9 @@ CHANGE LOG:
 Unreleased:
     - Classic look restored: the pages match the www.amsat.org/track
       layout and colours (grey page, 800 px white box, masthead with the
-      AMSAT address, grey footer bar), with the AMSAT favicon. The
-      masthead picture is a drop-in (assets/header.jpg). "The AMSAT Store"
-      links to www.amsat.org/shop/ again. Emily Clarke credited as NI1Q.
+      AMSAT address and the old masthead picture, grey footer bar), with
+      the AMSAT favicon. "The AMSAT Store" links to www.amsat.org/shop/
+      again. Emily Clarke credited as NI1Q.
       (PR #6)
     - Footer with deploy date and commit, and Acknowledgments, API and
       Changelog links; site banner edited on the server, as on
