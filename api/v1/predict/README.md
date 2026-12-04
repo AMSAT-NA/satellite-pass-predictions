@@ -19,4 +19,6 @@ On dallas190 the engine was `/var/amsat/bin/predict-ptw8`, built on 2024-12-19 f
 
 ## License
 
-PREDICT is free software under the GNU General Public License, version 2 or (at your option) any later version. The license text is `COPYING` inside the tarball, and the repository's `LICENSE` is the same GPL v2. The patches are distributed under the same terms. Together, the tarball, the patches and `build.sh` are the complete corresponding source for the engine in the API image.
+**This folder is licensed differently from the rest of the repository.** PREDICT is free software under the GNU General Public License, version 2 or (at your option) any later version. Everything in this folder (the stock tarball, AMSAT's patches and `build.sh`) is distributed under those terms; the license text is [`COPYING`](COPYING) here, and also inside the tarball. The rest of the repository is MIT-licensed. That's possible because the application runs the engine as a separate program and never links to or includes its code.
+
+Together, the tarball, the patches and `build.sh` are the complete corresponding source for the engine in the API image.

@@ -7,6 +7,9 @@ original launch date isn't recorded.
 
 CHANGE LOG:
 Unreleased:
+    - License: the application is now MIT-licensed, with the authors'
+      agreement. The predict engine's source (api/v1/predict/) stays
+      GPL-2.0-or-later, with its own COPYING. (PR #7)
     - Footer with deploy date and commit, and Acknowledgments, API and
       Changelog links; site banner edited on the server, as on
       satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)

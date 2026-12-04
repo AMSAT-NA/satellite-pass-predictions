@@ -21,6 +21,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl libncurses6 libasound2t64 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=predict /usr/local/bin/predict-ptw /usr/local/bin/predict-ptw
+# The engine is GPL-2.0-or-later (the rest of the app is MIT): ship its
+# license and point to its source.
+COPY predict/COPYING predict/README.md /usr/local/share/doc/predict/
 COPY predict/predict-2.3.1.tar.gz /tmp/predict.tgz
 # predict's stock data files (transponder database etc.), at the path its
 # build points to. With -t and -q on the command line it needs no ~/.predict.

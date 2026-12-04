@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later (like the rest of api/v1/predict/; see COPYING)
 # Builds the AMSAT predict engine: stock KD2BD PREDICT 2.3.1 plus the
 # patches in patches/, compiled with the flags of PREDICT's own build
 # script (as used for predict-ptw8 on dallas190).

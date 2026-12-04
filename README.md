@@ -152,4 +152,12 @@ Changes are recorded in [CHANGELOG](CHANGELOG), in the same format as satellite-
 
 ## License
 
-GNU General Public License, version 2 or (at your option) any later version. See [LICENSE](LICENSE). The license matches PREDICT's, which is distributed under GPL version 2 or later.
+The application is **MIT-licensed**: see [LICENSE](LICENSE). That covers the frontend, the API, the feed sync, tests, workflows and docs.
+
+**Except `api/v1/predict/`**, the predict engine's source: KD2BD's PREDICT 2.3.1, AMSAT's patches to it, and its build script. It stays under the **GNU General Public License, version 2 or later**, like PREDICT itself; see [api/v1/predict/COPYING](api/v1/predict/COPYING).
+
+The two can sit side by side because the application never links to or includes predict's code. It runs predict as a separate program and reads its output, so the GPL covers only the engine. The API image ships both, with the engine's complete source in this repository.
+
+Third-party code: `frontend/v1/lib/Parsedown.php` is MIT-licensed by its authors (`frontend/v1/lib/Parsedown-LICENSE.txt`).
+
+The code was published under GPL-2.0-or-later in its first commits and relicensed to MIT with the agreement of its authors (Emily Clarke, NI1Q; Joe Fitzgerald, KM1P; AMSAT).
