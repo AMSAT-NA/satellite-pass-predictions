@@ -88,3 +88,7 @@ Earlier:
       tools/compare-engine.sh. Closes the containerization work; the
       cutover from www.amsat.org/track continues in issue #11.
       (Issue #2, PR #10)
+TBD:
+    - License: the application is now MIT-licensed, with the authors'
+      agreement. The predict engine's source (api/v1/predict/) stays
+      GPL-2.0-or-later, with its own COPYING. (PR #7)
