@@ -202,7 +202,10 @@ echo "\nFrontend\n";
 check('form renders', $s === 200 && strpos($b, '<select name="satellite">') !== false);
 check('ISS is the first satellite', preg_match('/<select name="satellite">\s*<option value="ISS"/', $b) === 1);
 check('count offers 10 to 50', substr_count($b, '<option value="') - 2 >= 41 && strpos($b, '<option value="50"') !== false);
-check('TLE date shown', strpos($b, 'Keplerian Elements updated at') !== false);
+check('TLE date shown', preg_match('/\d{4} [A-Z][a-z]{2} \d{1,2} \d\d:\d\d:\d\d UTC/', $b) === 1);
+check('classic layout: masthead, title and favicon', strpos($b, 'class="box masthead') !== false && strpos($b, '<title>AMSAT - AMSAT Online Satellite Pass Predictions</title>') !== false
+	&& strpos($b, '<link rel="icon" href="favicon.ico">') !== false);
+check('store link points to the AMSAT shop', strpos($b, 'https://www.amsat.org/shop/') !== false);
 
 reset_calls();
 [$s, $hdrs, $b] = req("$web/index.php", array('doPredict' => ' Predict ', 'satellite' => 'ISS', 'lat' => '42.36', 'latdir' => ' ',
@@ -262,7 +265,7 @@ unlink($mode);
 echo "\nFooter and banner\n";
 
 [, , $b] = req("$web/");
-check('footer: copyright, Support AMSAT, support address', strpos($b, '&copy; Radio Amateur Satellite Corporation (AMSAT)') !== false
+check('footer: copyright, Support AMSAT, support address', strpos($b, 'Copyright&copy; The Radio Amateur Satellite Corporation 2004, ' . gmdate('Y') . ' - All Rights Reserved') !== false
 	&& strpos($b, 'amsat-general-fund-donations') !== false && strpos($b, 'webmaster@amsat.org') !== false);
 check('footer: deploy date and short commit', strpos($b, 'Last updated 11/29/2026 12:34 UTC (commit 0123456)') !== false);
 check('footer: Acknowledgments, API and Changelog links', strpos($b, '/blob/main/ACKNOWLEDGMENTS.md') !== false
@@ -291,7 +294,7 @@ foreach (array('lib/bootstrap.php', 'lang/en.php', 'lib/Parsedown.php', 'content
 	[$s] = req("$web/$f");
 	check("frontend/$f not served", $s === 404, "status $s");
 }
-foreach (array('assets/track.js', 'assets/predict.js', 'assets/style.css', 'assets/trackMap.jpg') as $f) {
+foreach (array('assets/track.js', 'assets/predict.js', 'assets/style.css', 'assets/trackMap.jpg', 'favicon.ico') as $f) {
 	[$s] = req("$web/$f");
 	check("$f served", $s === 200, "status $s");
 }

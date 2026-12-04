@@ -77,7 +77,7 @@ $sw="Para obtener el mas completo software ofrecido por AMSAT, visita <a href=$A
 
 $kd2bd = "Basado en el Programa Predict, cortes&iacute;a de John Magliacane, KD2BD";
 
-$w0eec = "Conceptos de aplicaci&oacute;n de la Web y desarrollo por Emily Clarke, W0EEC";
+$w0eec = "Conceptos de aplicaci&oacute;n de la Web y desarrollo por Emily Clarke, NI1Q (antes W0EEC)";
 
 
 $celestrak = "Elementos Keplerianos provistos por cortes&iacute;a de <a href=\"http://www.celestrak.com\">Dr. T.S. Kelso y Celestrak</a><br>Elementos Kleperianos actualizados a las";

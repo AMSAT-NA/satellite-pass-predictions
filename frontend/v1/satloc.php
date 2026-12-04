@@ -85,8 +85,8 @@ foreach ($sats as $sat) {
 <p>The trackmap will also show a series of yellow dots that are the satellite's track. The track will be approximately 2 orbits or approximately 3 hours.</p>
 <h3>Credits</h3>
 <ul>
-<li>The tracking web application was conceived, designed and developed by Emily Clarke, W0EEC</li>
-<li>The Predict engine was developed by John Magliacane, KD2BD and is used with his permission.  Additional modifications to provide better accuracy were provided by Paul Williamson, KB4MU
+<li>The tracking web application was conceived, designed and developed by Emily Clarke, NI1Q (formerly W0EEC)</li>
+<li>The Predict engine was developed by John Magliacane, KD2BD and is used with his permission.  Additional modifications to provide better accuracy were provided by Paul Williamson, KB5MU
 </ul>
 <h3>About Time</h3>
 <p>Time has been synchronized to UTC time at the AMSAT server so even if your PC's clock is off the time should be within 2 seconds of true UTC time.  If you are on a slow dial-up connection this time difference may be greater.  </p>

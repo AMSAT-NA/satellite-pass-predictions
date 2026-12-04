@@ -112,11 +112,11 @@ $morePasses = "Use the form below to request more pass predictions";
 $sw="For the best in full featured tracking software visit <a href=$AMSAT_Store>The AMSAT Store</a>";
 
 $kd2bd = "Based on the Predict engine, courtesy of John Magliacane, KD2BD";
-$w0eec = "Web application concept and development by Emily Clarke, W0EEC";
+$w0eec = "Web application concept and development by Emily Clarke, NI1Q (formerly W0EEC)";
 $celestrak = "Keplerian Elements provided courtesy of <a href=\"http://www.celestrak.com\">Dr. T.S. Kelso and Celestrak</a><br>Keplerian Elements updated at";
 
 // in the next line change the language, name and callsign as translator
 
-$translator = "English language translation by Emily Clarke, W0EEC"
+$translator = "English language translation by Emily Clarke, NI1Q (formerly W0EEC)"
 
 ?>

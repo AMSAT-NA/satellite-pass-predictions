@@ -58,12 +58,16 @@ Environment variables. See `.env.example`.
 | `PREDICT_TIMEOUT` | api | `2` | Seconds before a predict run is killed |
 | `TLE_MAX_AGE_HOURS` | api | `72` | Elements older than this make `health.php` report `stale` |
 | `API_INTERNAL_URL` | frontend | `http://api/api/v1` | Where the frontend reaches the API |
-| `STORE_URL` | frontend | `https://www.amsat.org` | "Full featured tracking software" link |
+| `STORE_URL` | frontend | `https://www.amsat.org/shop/` | "The AMSAT Store" link |
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie. CD sets `.amsat.org`, the domain the old site used, so locations saved on www.amsat.org/track carry over |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
 | `BANNER_FILE` | frontend | `content/banner.md` | Site banner file |
 | `APP_COMMIT_SHA` | both | — | Set by CD. Shown in the footer (short form) and reported by `health.php` |
 | `APP_DEPLOYED_AT` | frontend | — | Set by CD. Footer shows "Last updated … UTC (commit …)" when both are set |
+
+## Look
+
+The pages keep the classic www.amsat.org/track look: the layout and colours of the old site template (`amsat-new`), in `frontend/v1/assets/style.css`, with the AMSAT `favicon.ico`. The masthead normally shows a picture. Save the old site's `https://amsat.org/amsat-new/fahnen/4.jpg` as `frontend/v1/assets/header.jpg` and the pages use it, with the title in black as before. Without it the masthead is dark blue with the title in white.
 
 ## Site banner
 
