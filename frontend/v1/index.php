@@ -97,8 +97,8 @@ if ($doPredict) {
 <p class="center"><span class="h4span"><?php echo $resultsShown; ?></span><br><?php echo $morePasses; ?></p>
 <?php } else { ?>
 <h3 class="center"><?php echo $title; ?></h3>
-<h2 class="center"><?php echo $notice ?? ''; ?></h2>
-<p class="center"><?php echo $instructions; ?></p>
+<?php if (!empty($notice)) echo '<h2 class="center">' . $notice . "</h2>\n"; ?>
+<p class="center lead"><?php echo $instructions; ?></p>
 <?php } ?>
 
 <script src="assets/predict.js"></script>
@@ -112,7 +112,7 @@ if ($doPredict) {
 
 <form action="<?php echo spp_h($_SERVER['SCRIPT_NAME']); ?>" method="post" onsubmit="return checkLatLon(this);" name="oForm">
 	<input type="hidden" name="lang" value="<?php echo spp_h($lang); ?>">
-	<table class="form">
+	<table class="form classic">
 		<tr><td colspan="2" class="center"><b><?php echo $show; ?>:&nbsp;<select name="satellite">
 <?php
 foreach ($sats as $sat) {
@@ -153,13 +153,13 @@ for ($number = 10; $number <= 50; ++$number)
 			<label><input type="checkbox" name="saveme" value="1"<?php if ($saveme) echo ' checked'; ?>><?php echo $savePos; ?></label></b></td></tr>
 	</table>
 </form>
-<hr><h5 class="center"><?php echo $sw; ?></h5><hr>
+<div class="classic"><hr><h5 class="center"><?php echo $sw; ?></h5><hr>
 <p class="center small"><?php echo $kd2bd; ?><br>
 <?php
 if (!empty($health['tle']['updated']))
-	echo $celestrak . ' ' . spp_h(gmdate('Y M j H:i:s \U\T\C', strtotime($health['tle']['updated'])));
+	echo spp_h(gmdate('Y M j H:i:s \U\T\C', strtotime($health['tle']['updated'])));	// when the elements were last synced
 if ($lang !== 'en')
 	echo "<br><br>$translator<br>";
 ?>
-</p>
+</p></div>
 <?php spp_foot(); ?>

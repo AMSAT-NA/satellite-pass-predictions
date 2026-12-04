@@ -7,6 +7,13 @@ original launch date isn't recorded.
 
 CHANGE LOG:
 Unreleased:
+    - Classic look restored: the pages match the www.amsat.org/track
+      layout and colours (grey page, 800 px white box, masthead with the
+      AMSAT address and the old masthead picture, grey footer bar), with
+      the AMSAT favicon. "The AMSAT Store" links to www.amsat.org/shop/
+      again. Footer copyright reads 2004-<year>; no bug-report link
+      (problems go to webmaster@amsat.org). Emily Clarke credited as NI1Q.
+      (PR #6)
     - Footer with deploy date and commit, and Acknowledgments, API and
       Changelog links; site banner edited on the server, as on
       satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)
@@ -63,5 +70,5 @@ Unreleased:
       wrong PC clock no longer shifts the satellite's position. (KB5MU)
 Earlier:
     - Web application conceived, designed and developed by Emily Clarke,
-      W0EEC, using John Magliacane's (KD2BD) PREDICT engine. Spanish
-      translation by Ignacio Martínez, CE2MH.
+      NI1Q (then W0EEC), using John Magliacane's (KD2BD) PREDICT engine.
+      Spanish translation by Ignacio Martínez, CE2MH.

@@ -16,7 +16,7 @@ function spp_env($name, $default)
 // Where this container reaches the API (inside the compose network).
 define('API_INTERNAL_URL', rtrim(spp_env('API_INTERNAL_URL', 'http://api/api/v1'), '/'));
 // Link for "full featured tracking software".
-define('STORE_URL', spp_env('STORE_URL', 'https://www.amsat.org'));
+define('STORE_URL', spp_env('STORE_URL', 'https://www.amsat.org/shop/'));
 // Domain for the saved-location cookie; empty means this host only.
 define('COOKIE_DOMAIN', spp_env('COOKIE_DOMAIN', ''));
 // Seconds to wait for the API (up to 50 predict runs for a long prediction).
@@ -152,36 +152,48 @@ function spp_banner_embed()
 
 // ---- layout ------------------------------------------------------------
 
+// Page layout, matching the classic www.amsat.org/track pages (the old
+// "amsat-new" site template): grey page, 800 px white box with the header
+// band (address and page title), a grey bar, the content, and a grey footer
+// bar. The header picture is assets/header.jpg when present (the old site's
+// fahnen/4.jpg); without it the band is a dark blue.
 function spp_head($title)
 {
 	header('Content-Type: text/html; charset=utf-8');
+	$hasImage = is_file(__DIR__ . '/../assets/header.jpg');
 	echo "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
 		. "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-		. '<title>' . spp_h(strip_tags($title)) . " | AMSAT</title>\n"
+		. '<title>AMSAT - ' . spp_h(strip_tags($title)) . "</title>\n"
+		. "<link rel=\"icon\" href=\"favicon.ico\">\n"
 		. "<link rel=\"stylesheet\" href=\"assets/style.css\">\n"
-		. "</head>\n<body>\n"
-		. "<header class=\"site\"><a href=\"https://www.amsat.org/\">AMSAT</a> &middot; <a href=\"index.php\">Pass Predictions</a> &middot; <a href=\"satloc.php\">Satellite Tracking</a></header>\n<main>\n"
+		. "</head>\n<body>\n<div class=\"page\">\n"
+		. '<header class="box masthead' . ($hasImage ? ' with-image' : '') . '" onclick="location.href=\'https://www.amsat.org/\'">' . "\n"
+		. "<div class=\"address\">PO Box 27<br>Washington, DC 20044-0027<br>1-888-322-6728</div>\n"
+		. '<div class="titlestyle">' . $title . "</div>\n"
+		. "</header>\n"
+		. "<nav class=\"bar\"><a href=\"index.php\">Pass Predictions</a> | <a href=\"satloc.php\">Satellite Tracking</a> | <a href=\"https://www.amsat.org/\">AMSAT Home</a></nav>\n"
+		. "<main class=\"sides\">\n"
 		. spp_banner_embed();
 }
 
-// Footer, as on satellite-status: copyright, Support AMSAT, the support
-// address, deploy date and commit, and the Acknowledgments / API /
-// Changelog links (each in a new tab).
+// Footer bar, as on the classic pages (copyright, support e-mail), plus the
+// satellite-status items: deploy date and commit, Acknowledgments / API /
+// Changelog, Support AMSAT and the support address.
 function spp_foot()
 {
 	$deployed = '';
 	if (APP_COMMIT_SHA !== '' && APP_DEPLOYED_AT !== '' && ($t = strtotime(APP_DEPLOYED_AT)) !== false)
-		$deployed = 'Last updated ' . spp_h(gmdate('m/d/Y H:i', $t)) . ' UTC (commit ' . spp_h(substr(APP_COMMIT_SHA, 0, 7)) . ') &middot; ';
+		$deployed = 'Last updated ' . spp_h(gmdate('m/d/Y H:i', $t)) . ' UTC (commit ' . spp_h(substr(APP_COMMIT_SHA, 0, 7)) . ')<br>';
 	$link = function ($href, $text) {
 		return '<a href="' . spp_h($href) . '" target="_blank" rel="noopener">' . $text . '</a>';
 	};
-	echo "\n</main>\n<footer class=\"site\">\n"
-		. "<p>&copy; Radio Amateur Satellite Corporation (AMSAT)</p>\n"
-		. '<p><a class="support" href="https://www.amsat.org/donations/amsat-general-fund-donations/" target="_blank" rel="noopener">Support AMSAT</a></p>' . "\n"
-		. "<p>Questions? E-mail support at: webmaster@amsat.org</p>\n"
-		. '<p class="meta">' . $deployed
+	echo "\n</main>\n<footer class=\"box bar update\">\n"
+		. "<div class=\"left\">Copyright&copy; The Radio Amateur Satellite Corporation 2004-" . gmdate('Y') . " - All Rights Reserved<br>\n"
+		. "Questions? E-mail support at: webmaster@amsat.org</div>\n"
+		. '<div class="right">' . $deployed
 		. $link(REPO_URL . '/blob/main/ACKNOWLEDGMENTS.md', 'Acknowledgments') . ' &middot; '
 		. $link(REPO_URL . '/blob/main/docs/api.md', 'API') . ' &middot; '
-		. $link(REPO_URL . '/blob/main/CHANGELOG', 'Changelog') . "</p>\n"
-		. "</footer>\n</body>\n</html>\n";
+		. $link(REPO_URL . '/blob/main/CHANGELOG', 'Changelog') . ' &middot; '
+		. $link('https://www.amsat.org/donations/amsat-general-fund-donations/', 'Support AMSAT') . "</div>\n"
+		. "</footer>\n</div>\n</body>\n</html>\n";
 }

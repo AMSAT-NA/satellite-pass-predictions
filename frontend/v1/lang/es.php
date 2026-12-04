@@ -25,7 +25,7 @@ $tHead=array();
 $OR="o";
 $sorry = "No hay resultados de predicci&oacute;n";
 
-$sorryDetail = "Lo lamentamos. No hay resultados para su predicci&oacute;n. Si Usted cree que esto es un error en nuestro programa de predicci&oacute;n, por favor use el formulario de informe de errores ubicado al pi&eacute; de esta p&aacute;gina para notificar al equipo a cargo de la Web.";
+$sorryDetail = "Lo lamentamos. No hay resultados para su predicci&oacute;n. Si Usted cree que esto es un error en nuestro programa de predicci&oacute;n, por favor notifique al equipo a cargo de la Web en webmaster@amsat.org.";
 
 $instructions = "Por favor seleccione un sat&eacute;lite y provea su latitud, longitud y elevaci&oacute;n o calcule estos datos a partir de su cuadrado de <br>grilla. Si Usted lo desea, guardaremos esta informaci&oacute;n de posici&oacute;n en una cookie en su <br>sistema para futuras predicciones.";
 
@@ -77,7 +77,7 @@ $sw="Para obtener el mas completo software ofrecido por AMSAT, visita <a href=$A
 
 $kd2bd = "Basado en el Programa Predict, cortes&iacute;a de John Magliacane, KD2BD";
 
-$w0eec = "Conceptos de aplicaci&oacute;n de la Web y desarrollo por Emily Clarke, W0EEC";
+$w0eec = "Conceptos de aplicaci&oacute;n de la Web y desarrollo por Emily Clarke, NI1Q (antes W0EEC)";
 
 
 $celestrak = "Elementos Keplerianos provistos por cortes&iacute;a de <a href=\"http://www.celestrak.com\">Dr. T.S. Kelso y Celestrak</a><br>Elementos Kleperianos actualizados a las";

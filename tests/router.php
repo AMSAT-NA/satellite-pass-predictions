@@ -24,7 +24,7 @@ if (substr($file, -4) === '.php') {
 	require $file;
 	return true;
 }
-$types = array('css' => 'text/css', 'js' => 'text/javascript', 'jpg' => 'image/jpeg', 'gif' => 'image/gif');
+$types = array('css' => 'text/css', 'js' => 'text/javascript', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'ico' => 'image/x-icon');
 header('Content-Type: ' . ($types[pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/octet-stream'));
 readfile($file);
 return true;

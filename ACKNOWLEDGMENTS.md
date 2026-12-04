@@ -4,7 +4,7 @@ AMSAT thanks everyone who has contributed to the Online Satellite Pass Predictio
 
 ## Original application
 
-The pass prediction and satellite tracking web application was conceived, designed and developed by **Emily Clarke, W0EEC**, who also wrote its English text.
+The pass prediction and satellite tracking web application was conceived, designed and developed by **Emily Clarke, NI1Q** (formerly W0EEC), who also wrote its English text.
 
 ## Predict engine
 

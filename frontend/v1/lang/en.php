@@ -63,7 +63,7 @@ $tHead[7] = "LOS (UTC)";
 
 $sorry = "No Results Predicted";
 
-$sorryDetail = "We are sorry - there were no results returned for your prediction.If you believe this was in error in our prediction engine please use the Bug report form at the bottom of this page to notify the Web Team.";
+$sorryDetail = "We are sorry - there were no results returned for your prediction.If you believe this was in error in our prediction engine please e-mail the Web Team at webmaster@amsat.org.";
 
 $instructions = "Please select a satellite and provide your latitude, longitude and elevation or calculate them from your <br>grid square. If you choose we will save your position information in a cookie on your <br>system for future predictions.";
 
@@ -112,11 +112,11 @@ $morePasses = "Use the form below to request more pass predictions";
 $sw="For the best in full featured tracking software visit <a href=$AMSAT_Store>The AMSAT Store</a>";
 
 $kd2bd = "Based on the Predict engine, courtesy of John Magliacane, KD2BD";
-$w0eec = "Web application concept and development by Emily Clarke, W0EEC";
+$w0eec = "Web application concept and development by Emily Clarke, NI1Q (formerly W0EEC)";
 $celestrak = "Keplerian Elements provided courtesy of <a href=\"http://www.celestrak.com\">Dr. T.S. Kelso and Celestrak</a><br>Keplerian Elements updated at";
 
 // in the next line change the language, name and callsign as translator
 
-$translator = "English language translation by Emily Clarke, W0EEC"
+$translator = "English language translation by Emily Clarke, NI1Q (formerly W0EEC)"
 
 ?>
