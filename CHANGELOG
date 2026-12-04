@@ -82,3 +82,9 @@ Earlier:
       CHANGELOG entry dated by its merge date. This file now runs oldest
       to newest, like satellite-status's. README to-do list brought up to
       date. (PR #9)
+    - Engine check: the predict engine in the API image gives output
+      identical to predict-ptw8 on dallas190 for every satellite in the
+      production elements file. The comparison script is in
+      tools/compare-engine.sh. Closes the containerization work; the
+      cutover from www.amsat.org/track continues in issue #11.
+      (Issue #2, PR #10)

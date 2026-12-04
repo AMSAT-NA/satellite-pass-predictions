@@ -16,6 +16,7 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | `docs/api.md` | [API documentation](docs/api.md) |
 | `docs/agents/` | Conventions for issues, PRs and the CHANGELOG, for people and AI agents ([docs/agents](docs/agents/index.md)) |
 | `CHANGELOG`, `ACKNOWLEDGMENTS.md` | [Changelog](CHANGELOG) and [acknowledgments](ACKNOWLEDGMENTS.md), linked from the page footer |
+| `tools/compare-engine.sh` | Runs a fixed set of predict commands with a given engine and elements file, for comparing two engine builds (see [the predict README](api/v1/predict/README.md#where-it-came-from)) |
 | `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
 | `docker-compose.yml` | Local development stack |
 | `deploy/docker-compose.yml` | Production stack for azure193, shipped by CD |
@@ -131,10 +132,10 @@ Done (#2):
 - [x] predict engine built from source in the API image: stock 2.3.1 plus Joe Fitzgerald's (KM1P) patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow
 
-Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 1 and 5.
+Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 5.
 
 1. **Check the engine against dallas190** (once, any time)
-   - [ ] Run the same `-p` and `-f` commands (same elements file, time and location) in the container and with `predict-ptw8` on dallas190, and compare the output. It was built with a different compiler, so this confirms the results are the same
+   - [x] Run the same `-p` and `-f` commands (same elements file, time and location) in the container and with `predict-ptw8` on dallas190, and compare the output. Done 2026-12-04 with [`tools/compare-engine.sh`](tools/compare-engine.sh): identical output
 2. **amsat-it-infra**
    - [x] DNS: `track` CNAME to `azure193.amsat.org`, proxied, in `terraform/resources/servers/azure193/dns.tf`, like `status`
    - [x] Document the service on azure193: this repo's CD owns `/opt/services/satellite-pass-predictions/`, so the infra deploy must not touch it
@@ -146,7 +147,7 @@ Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 1 
 4. **First deploy**
    - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
    - [x] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
-5. **Cutover from www.amsat.org/track**
+5. **Cutover from www.amsat.org/track** (tracked in #11, including the choice between track.amsat.org and predict.amsat.org)
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
    - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
    - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
