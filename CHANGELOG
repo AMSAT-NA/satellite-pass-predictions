@@ -6,17 +6,44 @@ Entries before 2026 are reconstructed from comments in the code; the
 original launch date isn't recorded.
 
 CHANGE LOG:
-Unreleased:
-    - Classic look restored: the pages match the www.amsat.org/track
-      layout and colours (grey page, 800 px white box, masthead with the
-      AMSAT address and the old masthead picture, grey footer bar), with
-      the AMSAT favicon. "The AMSAT Store" links to www.amsat.org/shop/
-      again. Footer copyright reads 2004-<year>; no bug-report link
-      (problems go to webmaster@amsat.org). Emily Clarke credited as NI1Q.
-      (PR #6)
-    - Footer with deploy date and commit, and Acknowledgments, API and
-      Changelog links; site banner edited on the server, as on
-      satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)
+Earlier:
+    - Web application conceived, designed and developed by Emily Clarke,
+      NI1Q (then W0EEC), using John Magliacane's (KD2BD) PREDICT engine.
+      Spanish translation by Ignacio Martínez, CE2MH.
+2010-03-03:
+    - Tracking map works out the offset between the visitor's clock and
+      the server's on every visit, instead of keeping it in a cookie, so a
+      wrong PC clock no longer shifts the satellite's position. (KB5MU)
+2015-04-02:
+    - Satellite drop-downs list ISS first, then OSCAR-numbered satellites,
+      then the rest, each group sorted. (K6VUG)
+2019-12-11:
+    - Keplerian element refresh from the prediction page turned off; the
+      server's TLE job keeps the elements current. (KM1P)
+2020-01-14:
+    - JSON API v1 (api/v1/passes.php): satellite list and the next passes
+      over a Maidenhead grid square. (KM1P)
+2023-07-28:
+    - API reads the elements file from its new location. (KM1P)
+2024-12-17:
+    - New engine predict-ptw7: KD2BD PREDICT 2.3.1 with room for 200
+      satellites (up from 24) and the observer location given on the
+      command line. Used by the API. (KM1P)
+2024-12-19:
+    - Pages switched to predict-ptw8, a rebuild of the AMSAT PREDICT 2.3.1
+      build below. (KM1P)
+2026-11-29:
+    - Source published as AMSAT-NA/satellite-pass-predictions under the
+      GNU GPL v2 or later, starting from the code as it ran before the
+      fix. (PR #1, commit ee2dff0)
+    - Security fix to input handling on www.amsat.org/track: no extract()
+      of request data, validated positions and satellite names, escaped
+      predict arguments, allow-listed languages, escaped output, debug
+      output and updateKeps.php removed. The tool was taken offline when
+      the problems were found and brought back with this fix. Also fixed:
+      the API crashing on PHP 8, "save my location" only working when the
+      TLE file was over an hour old, and the tracking map defaulting to the
+      no-longer-listed AO-51. (PR #3, commit d5531e6)
 2026-12-01:
     - Restructured into frontend/v1/ (pages at /) and api/v1/ (API at
       /api/v1/) containers following satellite-status, with CI and CD
@@ -34,41 +61,21 @@ Unreleased:
     - API: lat/lon/alt/count parameters and LOS_time on passes.php; new
       track.php and health.php; errors return HTTP 400/503 with the same
       [] body. The two original calls return the same data. (PR #4, commit 4f12d4a)
-2026-11-29:
-    - Security fix to input handling on www.amsat.org/track: no extract()
-      of request data, validated positions and satellite names, escaped
-      predict arguments, allow-listed languages, escaped output, debug
-      output and updateKeps.php removed. The tool was taken offline when
-      the problems were found and brought back with this fix. Also fixed:
-      the API crashing on PHP 8, "save my location" only working when the
-      TLE file was over an hour old, and the tracking map defaulting to the
-      no-longer-listed AO-51. (PR #3, commit d5531e6)
-    - Source published as AMSAT-NA/satellite-pass-predictions under the
-      GNU GPL v2 or later, starting from the code as it ran before the
-      fix. (PR #1, commit ee2dff0)
-2024-12-19:
-    - Pages switched to predict-ptw8, a rebuild of the AMSAT PREDICT 2.3.1
-      build below. (KM1P)
-2024-12-17:
-    - New engine predict-ptw7: KD2BD PREDICT 2.3.1 with room for 200
-      satellites (up from 24) and the observer location given on the
-      command line. Used by the API. (KM1P)
-2023-07-28:
-    - API reads the elements file from its new location. (KM1P)
-2020-01-14:
-    - JSON API v1 (api/v1/passes.php): satellite list and the next passes
-      over a Maidenhead grid square. (KM1P)
-2019-12-11:
-    - Keplerian element refresh from the prediction page turned off; the
-      server's TLE job keeps the elements current. (KM1P)
-2015-04-02:
-    - Satellite drop-downs list ISS first, then OSCAR-numbered satellites,
-      then the rest, each group sorted. (K6VUG)
-2010-03-03:
-    - Tracking map works out the offset between the visitor's clock and
-      the server's on every visit, instead of keeping it in a cookie, so a
-      wrong PC clock no longer shifts the satellite's position. (KB5MU)
-Earlier:
-    - Web application conceived, designed and developed by Emily Clarke,
-      NI1Q (then W0EEC), using John Magliacane's (KD2BD) PREDICT engine.
-      Spanish translation by Ignacio Martínez, CE2MH.
+    - Footer with deploy date and commit, and Acknowledgments, API and
+      Changelog links; site banner edited on the server, as on
+      satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)
+2026-12-04:
+    - Classic look restored: the pages match the www.amsat.org/track
+      layout and colors (grey page, 800 px white box, masthead with the
+      AMSAT address and the old masthead picture, grey footer bar), with
+      the AMSAT favicon. "The AMSAT Store" links to www.amsat.org/shop/
+      again. Footer copyright reads 2004-<year>; no bug-report link
+      (problems go to webmaster@amsat.org). Emily Clarke credited as NI1Q.
+      (PR #6)
+TBD:
+    - Issue and PR conventions written down for people and AI agents
+      (docs/agents/, CLAUDE.md): title prefixes api-v1, frontend-v1 and
+      docs with matching labels, as in satellite-status; every PR adds a
+      CHANGELOG entry dated by its merge date. This file now runs oldest
+      to newest, like satellite-status's. README to-do list brought up to
+      date. (PR #9)
