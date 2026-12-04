@@ -50,7 +50,7 @@ if (!$points) {
 <p class="center"><span class="h3span">Current Position of <?php echo spp_h($satellite); ?></span><br><span id="curTime">&nbsp;</span><br>Current Location: <span id="pos">&nbsp;</span></p>
 
 <div id="map" class="map">
-	<img id="iMap" src="assets/trackMap.jpg" alt="World map" width="720" height="360">
+	<img id="iMap" src="<?= spp_asset('assets/trackMap.jpg') ?>" alt="World map" width="720" height="360">
 </div>
 
 <form action="<?php echo spp_h($_SERVER['SCRIPT_NAME']); ?>" method="get" name="oF" class="center">
@@ -76,7 +76,7 @@ foreach ($sats as $sat) {
 		'qth'        => $qth,
 	), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 </script>
-<script src="assets/track.js"></script>
+<script src="<?= spp_asset('assets/track.js') ?>"></script>
 
 <hr><h5 class="center">For the best in full featured tracking software visit <a href="<?php echo spp_h(STORE_URL); ?>">The AMSAT Store</a></h5><hr>
 <div class="help">

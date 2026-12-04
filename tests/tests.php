@@ -204,7 +204,7 @@ check('ISS is the first satellite', preg_match('/<select name="satellite">\s*<op
 check('count offers 10 to 50', substr_count($b, '<option value="') - 2 >= 41 && strpos($b, '<option value="50"') !== false);
 check('TLE date shown', preg_match('/\d{4} [A-Z][a-z]{2} \d{1,2} \d\d:\d\d:\d\d UTC/', $b) === 1);
 check('classic layout: masthead, title and favicon', strpos($b, 'class="box masthead') !== false && strpos($b, '<title>AMSAT - AMSAT Online Satellite Pass Predictions</title>') !== false
-	&& strpos($b, '<link rel="icon" href="favicon.ico">') !== false);
+	&& strpos($b, '<link rel="icon" href="favicon.ico?v=0123456">') !== false);
 check('store link points to the AMSAT shop', strpos($b, 'https://www.amsat.org/shop/') !== false);
 
 reset_calls();
@@ -268,6 +268,10 @@ echo "\nFooter and banner\n";
 check('footer: copyright, Support AMSAT, support address', strpos($b, 'Copyright&copy; The Radio Amateur Satellite Corporation 2004-' . gmdate('Y') . ' - All Rights Reserved') !== false
 	&& strpos($b, 'amsat-general-fund-donations') !== false && strpos($b, 'webmaster@amsat.org') !== false);
 check('footer: no bug-report link', strpos($b, 'Report a bug') === false && strpos($b, '/issues') === false);
+check('assets: versioned by the deployed commit (no stale CSS from the cache)', strpos($b, 'href="assets/style.css?v=0123456"') !== false
+	&& strpos($b, 'href="favicon.ico?v=0123456"') !== false && strpos($b, 'src="assets/predict.js?v=0123456"') !== false);
+[, , $sl] = req("$web/satloc.php");
+check('assets: tracking page script and map versioned', strpos($sl, 'src="assets/track.js?v=0123456"') !== false && strpos($sl, 'src="assets/trackMap.jpg?v=0123456"') !== false);
 check('footer: deploy date and short commit', strpos($b, 'Last updated 11/29/2026 12:34 UTC (commit 0123456)') !== false);
 check('footer: Acknowledgments, API and Changelog links', strpos($b, '/blob/main/ACKNOWLEDGMENTS.md') !== false
 	&& strpos($b, '/blob/main/docs/api.md') !== false && strpos($b, '/blob/main/CHANGELOG') !== false);
