@@ -77,7 +77,7 @@ Earlier:
       served the previous CSS from Cloudflare's cache. After #6 the
       cached old stylesheet left the pages unstyled. (PR #8)
     - Issue and PR conventions written down for people and AI agents
-      (docs/agents/, CLAUDE.md): title prefixes api-v1, frontend-v1 and
+      (docs/agents/): title prefixes api-v1, frontend-v1 and
       docs with matching labels, as in satellite-status; every PR adds a
       CHANGELOG entry dated by its merge date. This file now runs oldest
       to newest, like satellite-status's. README to-do list brought up to

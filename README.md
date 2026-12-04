@@ -14,7 +14,7 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
 | `frontend/v1/banner.php`, `content/` | Site banner (see [below](#site-banner)) |
 | `docs/api.md` | [API documentation](docs/api.md) |
-| `docs/agents/`, `CLAUDE.md` | Conventions for issues, PRs and the CHANGELOG, for people and AI agents ([docs/agents](docs/agents/index.md)) |
+| `docs/agents/` | Conventions for issues, PRs and the CHANGELOG, for people and AI agents ([docs/agents](docs/agents/index.md)) |
 | `CHANGELOG`, `ACKNOWLEDGMENTS.md` | [Changelog](CHANGELOG) and [acknowledgments](ACKNOWLEDGMENTS.md), linked from the page footer |
 | `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
 | `docker-compose.yml` | Local development stack |
