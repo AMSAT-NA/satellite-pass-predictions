@@ -6,11 +6,11 @@ Entries before 2026 are reconstructed from comments in the code; the
 original launch date isn't recorded.
 
 CHANGE LOG:
-Unreleased:
+2026-12-04:
     - Stylesheet, scripts and images are requested with the deployed
       commit as a version (style.css?v=…), so a deploy is no longer
       served the previous CSS from Cloudflare's cache. After #6 the
-      cached old stylesheet left the pages unstyled. (PR #9)
+      cached old stylesheet left the pages unstyled. (PR #8)
     - Classic look restored: the pages match the www.amsat.org/track
       layout and colours (grey page, 800 px white box, masthead with the
       AMSAT address and the old masthead picture, grey footer bar), with
@@ -18,10 +18,10 @@ Unreleased:
       again. Footer copyright reads 2004-<year>; no bug-report link
       (problems go to webmaster@amsat.org). Emily Clarke credited as NI1Q.
       (PR #6)
+2026-12-01:
     - Footer with deploy date and commit, and Acknowledgments, API and
       Changelog links; site banner edited on the server, as on
       satellite-status; this CHANGELOG and ACKNOWLEDGMENTS.md. (PR #5)
-2026-12-01:
     - Restructured into frontend/v1/ (pages at /) and api/v1/ (API at
       /api/v1/) containers following satellite-status, with CI and CD
       deploying to track.amsat.org on azure193. First deployed 2026-12-01.
