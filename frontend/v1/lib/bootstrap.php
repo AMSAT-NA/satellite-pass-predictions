@@ -152,6 +152,16 @@ function spp_banner_embed()
 
 // ---- layout ------------------------------------------------------------
 
+// URL of a file under frontend/v1, with a version query so a new deploy
+// isn't served stale CSS, JavaScript or images from Cloudflare's or the
+// browser's cache: the deployed commit, or the file's mtime when running
+// without one (local development).
+function spp_asset($path)
+{
+	$v = APP_COMMIT_SHA !== '' ? substr(APP_COMMIT_SHA, 0, 7) : (string) @filemtime(__DIR__ . '/../' . $path);
+	return spp_h($path . ($v !== '' && $v !== '0' ? '?v=' . rawurlencode($v) : ''));
+}
+
 // Page layout, matching the classic www.amsat.org/track pages (the old
 // "amsat-new" site template): grey page, 800 px white box with the header
 // band (address and page title), a grey bar, the content, and a grey footer
@@ -164,8 +174,8 @@ function spp_head($title)
 	echo "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
 		. "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
 		. '<title>AMSAT - ' . spp_h(strip_tags($title)) . "</title>\n"
-		. "<link rel=\"icon\" href=\"favicon.ico\">\n"
-		. "<link rel=\"stylesheet\" href=\"assets/style.css\">\n"
+		. '<link rel="icon" href="' . spp_asset('favicon.ico') . "\">\n"
+		. '<link rel="stylesheet" href="' . spp_asset('assets/style.css') . "\">\n"
 		. "</head>\n<body>\n<div class=\"page\">\n"
 		. '<header class="box masthead' . ($hasImage ? ' with-image' : '') . '" onclick="location.href=\'https://www.amsat.org/\'">' . "\n"
 		. "<div class=\"address\">PO Box 27<br>Washington, DC 20044-0027<br>1-888-322-6728</div>\n"

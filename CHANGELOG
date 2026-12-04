@@ -72,7 +72,10 @@ Earlier:
       again. Footer copyright reads 2004-<year>; no bug-report link
       (problems go to webmaster@amsat.org). Emily Clarke credited as NI1Q.
       (PR #6)
-TBD:
+    - Stylesheet, scripts and images are requested with the deployed
+      commit as a version (style.css?v=…), so a deploy is no longer
+      served the previous CSS from Cloudflare's cache. After #6 the
+      cached old stylesheet left the pages unstyled. (PR #8)
     - Issue and PR conventions written down for people and AI agents
       (docs/agents/, CLAUDE.md): title prefixes api-v1, frontend-v1 and
       docs with matching labels, as in satellite-status; every PR adds a

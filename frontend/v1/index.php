@@ -101,7 +101,7 @@ if ($doPredict) {
 <p class="center lead"><?php echo $instructions; ?></p>
 <?php } ?>
 
-<script src="assets/predict.js"></script>
+<script src="<?= spp_asset('assets/predict.js') ?>"></script>
 <script>
 	var SPP_MSG = {
 		posInvalid: <?php echo json_encode(html_entity_decode($posInvalid, ENT_QUOTES | ENT_HTML5, 'UTF-8')); ?>,
