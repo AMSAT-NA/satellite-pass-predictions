@@ -11,7 +11,8 @@ Unreleased:
       layout and colours (grey page, 800 px white box, masthead with the
       AMSAT address and the old masthead picture, grey footer bar), with
       the AMSAT favicon. "The AMSAT Store" links to www.amsat.org/shop/
-      again. Emily Clarke credited as NI1Q.
+      again. Footer copyright reads 2004-<year>; no bug-report link
+      (problems go to webmaster@amsat.org). Emily Clarke credited as NI1Q.
       (PR #6)
     - Footer with deploy date and commit, and Acknowledgments, API and
       Changelog links; site banner edited on the server, as on

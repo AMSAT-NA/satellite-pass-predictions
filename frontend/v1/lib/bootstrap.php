@@ -176,7 +176,7 @@ function spp_head($title)
 		. spp_banner_embed();
 }
 
-// Footer bar, as on the classic pages (copyright, report a bug), plus the
+// Footer bar, as on the classic pages (copyright, support e-mail), plus the
 // satellite-status items: deploy date and commit, Acknowledgments / API /
 // Changelog, Support AMSAT and the support address.
 function spp_foot()
@@ -188,8 +188,8 @@ function spp_foot()
 		return '<a href="' . spp_h($href) . '" target="_blank" rel="noopener">' . $text . '</a>';
 	};
 	echo "\n</main>\n<footer class=\"box bar update\">\n"
-		. "<div class=\"left\">Copyright&copy; The Radio Amateur Satellite Corporation 2004, " . gmdate('Y') . " - All Rights Reserved<br>\n"
-		. $link(REPO_URL . '/issues', 'Report a bug on this page') . " &middot; Questions? E-mail support at: webmaster@amsat.org</div>\n"
+		. "<div class=\"left\">Copyright&copy; The Radio Amateur Satellite Corporation 2004-" . gmdate('Y') . " - All Rights Reserved<br>\n"
+		. "Questions? E-mail support at: webmaster@amsat.org</div>\n"
 		. '<div class="right">' . $deployed
 		. $link(REPO_URL . '/blob/main/ACKNOWLEDGMENTS.md', 'Acknowledgments') . ' &middot; '
 		. $link(REPO_URL . '/blob/main/docs/api.md', 'API') . ' &middot; '

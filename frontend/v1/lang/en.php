@@ -63,7 +63,7 @@ $tHead[7] = "LOS (UTC)";
 
 $sorry = "No Results Predicted";
 
-$sorryDetail = "We are sorry - there were no results returned for your prediction.If you believe this was in error in our prediction engine please use the Bug report form at the bottom of this page to notify the Web Team.";
+$sorryDetail = "We are sorry - there were no results returned for your prediction.If you believe this was in error in our prediction engine please e-mail the Web Team at webmaster@amsat.org.";
 
 $instructions = "Please select a satellite and provide your latitude, longitude and elevation or calculate them from your <br>grid square. If you choose we will save your position information in a cookie on your <br>system for future predictions.";
 

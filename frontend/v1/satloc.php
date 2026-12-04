@@ -91,7 +91,7 @@ foreach ($sats as $sat) {
 <h3>About Time</h3>
 <p>Time has been synchronized to UTC time at the AMSAT server so even if your PC's clock is off the time should be within 2 seconds of true UTC time.  If you are on a slow dial-up connection this time difference may be greater.  </p>
 <h3>Please provide feedback!</h3>
-<p>I'd love to hear from you. If you are using one of the supported browsers and are having trouble, please file a bug report using the link on the bottom of this page. If you are using a browser that is not listed and it is successful please let me know and I'll add it to the list and give you credit.</p>
+<p>I'd love to hear from you. If you are using one of the supported browsers and are having trouble, please e-mail webmaster@amsat.org. If you are using a browser that is not listed and it is successful please let me know and I'll add it to the list and give you credit.</p>
 <h3>How it Works</h3>
 <p>The way this page works is that it downloads the selected satellite's predicted position from the Predict engine for the next 3 hours. The position of the satellite will update when the satellite moves 1/2 degree in either latitude or longitude.</p>
 <p>The tracking system &quot;refreshes&quot; the information each time you select a satellite. After 3 hours it will need to refresh the information from the Predict engine and retreive the next group of predictions. When this refresh operation occurs you will need to be connected to the internet or your browser will produce an error. You will know when the refresh occurs because the web page banner will change, and the satellite track will be updated.</p>

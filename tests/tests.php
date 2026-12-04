@@ -265,8 +265,9 @@ unlink($mode);
 echo "\nFooter and banner\n";
 
 [, , $b] = req("$web/");
-check('footer: copyright, Support AMSAT, support address', strpos($b, 'Copyright&copy; The Radio Amateur Satellite Corporation 2004, ' . gmdate('Y') . ' - All Rights Reserved') !== false
+check('footer: copyright, Support AMSAT, support address', strpos($b, 'Copyright&copy; The Radio Amateur Satellite Corporation 2004-' . gmdate('Y') . ' - All Rights Reserved') !== false
 	&& strpos($b, 'amsat-general-fund-donations') !== false && strpos($b, 'webmaster@amsat.org') !== false);
+check('footer: no bug-report link', strpos($b, 'Report a bug') === false && strpos($b, '/issues') === false);
 check('footer: deploy date and short commit', strpos($b, 'Last updated 11/29/2026 12:34 UTC (commit 0123456)') !== false);
 check('footer: Acknowledgments, API and Changelog links', strpos($b, '/blob/main/ACKNOWLEDGMENTS.md') !== false
 	&& strpos($b, '/blob/main/docs/api.md') !== false && strpos($b, '/blob/main/CHANGELOG') !== false);
