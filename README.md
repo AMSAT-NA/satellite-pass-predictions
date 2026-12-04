@@ -147,7 +147,7 @@ Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 5.
 4. **First deploy**
    - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
    - [x] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
-5. **Cutover from www.amsat.org/track**
+5. **Cutover from www.amsat.org/track** (tracked in #11, including the choice between track.amsat.org and predict.amsat.org)
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
    - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
    - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
