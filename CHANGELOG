@@ -7,6 +7,10 @@ original launch date isn't recorded.
 
 CHANGE LOG:
 Unreleased:
+    - Stylesheet, scripts and images are requested with the deployed
+      commit as a version (style.css?v=…), so a deploy is no longer
+      served the previous CSS from Cloudflare's cache. After #6 the
+      cached old stylesheet left the pages unstyled. (PR #9)
     - Classic look restored: the pages match the www.amsat.org/track
       layout and colours (grey page, 800 px white box, masthead with the
       AMSAT address and the old masthead picture, grey footer bar), with

@@ -19,7 +19,8 @@ a { color: blue; text-decoration: underline; }
 .sides { display: block; background: #fff; border-left: 1px solid #696969; border-right: 1px solid #696969; padding: 6px; overflow-x: auto; }
 .masthead { position: relative; height: 130px; border-bottom: 1px solid #696969; cursor: pointer;
 	background: #1c3466 linear-gradient(180deg, #14264d 0%, #2b4f8f 100%); }
-.masthead.with-image { background: #fff url(header.jpg) no-repeat left top; }
+/* Bump ?v= when header.jpg changes, so Cloudflare serves the new picture. */
+.masthead.with-image { background: #fff url(header.jpg?v=2) no-repeat left top; }
 .masthead .address { position: absolute; right: 8px; top: 8px; text-align: center; color: #fff; font-weight: bold; font-size: 11pt; white-space: nowrap; }
 .masthead .titlestyle { position: absolute; left: 8px; bottom: 8px; color: #fff; font-weight: bold; font-size: 14pt; }
 .masthead.with-image .titlestyle { color: #000; }
