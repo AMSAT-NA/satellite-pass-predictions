@@ -1,29 +1,61 @@
-body { font-family: Verdana, Arial, sans-serif; font-size: 14px; margin: 0; color: #222; }
-header.site, footer.site { background: #003366; color: #fff; padding: 8px 16px; }
-header.site a, footer.site a { color: #fff; }
-footer.site { margin-top: 24px; font-size: 14px; text-align: center; background: none; color: #222; border-top: 1px solid #ccc; }
-footer.site p { margin: 8px 0; }
-footer.site a { color: #888; }
-footer.site a.support { display: inline-block; padding: 6px 12px; background: #648fff; color: #fff; text-decoration: none; border-radius: 4px; font-size: 16px; }
-footer.site p.meta { font-size: 12px; color: #888; }
-iframe.banner { display: block; border: 0; width: 100%; max-width: 760px; height: 0; margin: 8px auto; }
-main { max-width: 960px; margin: 0 auto; padding: 8px 16px; }
+/* Classic www.amsat.org/track look (the old "amsat-new" template, amsat.css). */
+
+body { margin: 8px 0; background: #e0e0e0; color: #000; font-size: 11pt; font-family: Arial, Helvetica, Verdana, Geneva, sans-serif; }
+td, th { font-size: 10pt; font-family: Arial, Helvetica, Verdana, Geneva, sans-serif; }
+h2 { color: #191970; font-style: italic; font-weight: bold; font-size: 16pt; }
+h3 { color: #191970; font-weight: bold; font-size: 14pt; }
+h4 { color: #191970; font-weight: bold; font-size: 13pt; }
+h5 { color: #191970; font-weight: bold; font-size: 11pt; }
+a { color: blue; text-decoration: underline; }
 .center { text-align: center; }
-.small { font-size: 11px; }
-.h3span { font-size: 1.3em; font-weight: bold; }
-.h4span { font-size: 1.1em; font-weight: bold; }
-table.passes, table.form { margin: 12px auto; border-collapse: collapse; background: gray; }
-table.passes td, table.passes th { padding: 3px 8px; text-align: center; white-space: nowrap; font-size: 12px; border: 1px solid gray; }
-table.passes tr { background: gainsboro; }
-table.passes tr:nth-child(odd) { background: white; }
-table.passes tr.head { background: LightYellow; }
-table.passes td.caption { background: #f0f8ff; }
-table.form td { padding: 6px; background: white; }
+.medium { font-size: 13px; font-family: Arial, Verdana, Helvetica, Geneva, sans-serif; }
+.small { font-size: 12px; font-family: Arial, Verdana, Helvetica, Geneva, sans-serif; }
+.h3span { color: #191970; font-weight: bold; font-size: 14pt; }
+.h4span { color: #191970; font-weight: bold; font-size: 13pt; }
+
+/* Page frame: 800 px white box on grey */
+.page { width: 800px; max-width: 100%; margin: 0 auto; }
+.box { background: #fff; border: 1px solid #000; }
+.sides { display: block; background: #fff; border-left: 1px solid #696969; border-right: 1px solid #696969; padding: 6px; overflow-x: auto; }
+.masthead { position: relative; height: 130px; border-bottom: 1px solid #696969; cursor: pointer;
+	background: #1c3466 linear-gradient(180deg, #14264d 0%, #2b4f8f 100%); }
+/* Bump ?v= when header.jpg changes, so Cloudflare serves the new picture. */
+.masthead.with-image { background: #fff url(header.jpg?v=2) no-repeat left top; }
+.masthead .address { position: absolute; right: 8px; top: 8px; text-align: center; color: #fff; font-weight: bold; font-size: 11pt; white-space: nowrap; }
+.masthead .titlestyle { position: absolute; left: 8px; bottom: 8px; color: #fff; font-weight: bold; font-size: 14pt; }
+.masthead.with-image .titlestyle { color: #000; }
+.bar { background: #dcdcdc; }
+nav.bar { display: block; padding: 4px 8px; font-size: 12px; border-left: 1px solid #000; border-right: 1px solid #000; }
+footer.update { display: flex; justify-content: space-between; gap: 12px; padding: 2px 6px; font-style: italic; font-size: 8pt; }
+footer.update .right { text-align: right; }
+iframe.banner { display: block; border: 0; width: 100%; height: 0; margin: 4px auto 8px; }
+
+/* The classic pages show the instructions and the form in italic bold navy
+   (the old template left an <h2> open around them). */
+.lead { color: #191970; font-style: italic; font-weight: bold; font-size: 11pt; }
+.classic, .classic td { color: #191970; font-style: italic; font-weight: bold; }
+.classic a { font-style: italic; }
+.classic .small { font-weight: bold; }
+.classic input, .classic select { font-style: normal; font-weight: normal; }
+
+/* Pass prediction form */
+table.form { margin: 12px auto; border-collapse: separate; border-spacing: 1px; background: gray; }
+table.form td { padding: 6px; background: white; font-size: 13px; }
 table.form tr.grid td { background: #f0ffff; }
 table.form tr.pos td { background: #ffefd5; }
 table.form tr.ele td { background: #f5f5f5; }
 table.form td.or { background: #ffffe0; }
-table.form td.label { text-align: right; white-space: nowrap; }
+table.form td.label { text-align: right; white-space: nowrap; width: 50%; }
+
+/* Pass predictions table */
+table.passes { margin: 12px auto; border-collapse: separate; border-spacing: 1px; background: gray; }
+table.passes td, table.passes th { padding: 3px 8px; text-align: center; white-space: nowrap; font-size: 12px; background: gainsboro; }
+table.passes tr:nth-child(odd) td { background: white; }
+table.passes tr.head th { background: LightYellow; }
+table.passes td.caption { background: #f0f8ff; }
+hr { border: 0; border-top: 1px solid gray; }
+
+/* Tracking map */
 .map { position: relative; width: 720px; height: 360px; margin: 0 auto; border: 2px solid #000; }
 .map img { display: block; }
 .map .dot, .map .qth, .map .sat { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }

@@ -14,6 +14,7 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
 | `frontend/v1/banner.php`, `content/` | Site banner (see [below](#site-banner)) |
 | `docs/api.md` | [API documentation](docs/api.md) |
+| `docs/agents/` | Conventions for issues, PRs and the CHANGELOG, for people and AI agents ([docs/agents](docs/agents/index.md)) |
 | `CHANGELOG`, `ACKNOWLEDGMENTS.md` | [Changelog](CHANGELOG) and [acknowledgments](ACKNOWLEDGMENTS.md), linked from the page footer |
 | `tests/` | Test suite, the stand-in predict and fixtures ([tests/fixtures/README.md](tests/fixtures/README.md)) |
 | `docker-compose.yml` | Local development stack |
@@ -58,12 +59,16 @@ Environment variables. See `.env.example`.
 | `PREDICT_TIMEOUT` | api | `2` | Seconds before a predict run is killed |
 | `TLE_MAX_AGE_HOURS` | api | `72` | Elements older than this make `health.php` report `stale` |
 | `API_INTERNAL_URL` | frontend | `http://api/api/v1` | Where the frontend reaches the API |
-| `STORE_URL` | frontend | `https://www.amsat.org` | "Full featured tracking software" link |
+| `STORE_URL` | frontend | `https://www.amsat.org/shop/` | "The AMSAT Store" link |
 | `COOKIE_DOMAIN` | frontend | empty (this host only) | Domain for the saved-location cookie. CD sets `.amsat.org`, the domain the old site used, so locations saved on www.amsat.org/track carry over |
 | `API_TIMEOUT` | frontend | `120` | Seconds to wait for the API (a 50-pass prediction runs predict up to 50 times) |
 | `BANNER_FILE` | frontend | `content/banner.md` | Site banner file |
 | `APP_COMMIT_SHA` | both | — | Set by CD. Shown in the footer (short form) and reported by `health.php` |
 | `APP_DEPLOYED_AT` | frontend | — | Set by CD. Footer shows "Last updated … UTC (commit …)" when both are set |
+
+## Look
+
+The pages keep the classic www.amsat.org/track look: the layout and colours of the old site template (`amsat-new`), in `frontend/v1/assets/style.css`, with the AMSAT `favicon.ico`. The masthead picture is `frontend/v1/assets/header.jpg`, the old site's `fahnen/4.jpg`. If it's removed, the masthead falls back to dark blue with the title in white.
 
 ## Site banner
 
@@ -126,13 +131,13 @@ Done (#2):
 - [x] predict engine built from source in the API image: stock 2.3.1 plus Joe Fitzgerald's (KM1P) patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow
 
-Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
+Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 1 and 5.
 
 1. **Check the engine against dallas190** (once, any time)
    - [ ] Run the same `-p` and `-f` commands (same elements file, time and location) in the container and with `predict-ptw8` on dallas190, and compare the output. It was built with a different compiler, so this confirms the results are the same
 2. **amsat-it-infra**
-   - [ ] DNS: `track` CNAME to `azure193.amsat.org`, proxied, in `terraform/resources/servers/azure193/dns.tf`, like `status`
-   - [ ] Document the service on azure193: this repo's CD owns `/opt/services/satellite-pass-predictions/`, so the infra deploy must not touch it
+   - [x] DNS: `track` CNAME to `azure193.amsat.org`, proxied, in `terraform/resources/servers/azure193/dns.tf`, like `status`
+   - [x] Document the service on azure193: this repo's CD owns `/opt/services/satellite-pass-predictions/`, so the infra deploy must not touch it
 3. **Azure, and this repository's settings** (same names and values as satellite-status)
    - [x] Federated credential `satellite-pass-predictions-main` on the `amsat-github-acr-push` app registration (amsat-it-infra `docs/runbooks/add-oidc-repo.md`; the subject includes the org and repo IDs)
    - [x] Variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, plus `GPDATA_FEED_URL` (set). Any that are already organization variables need nothing. Optional: `STORE_URL`
@@ -140,7 +145,7 @@ Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
    - [x] `GPDATA_FEED_URL`
 4. **First deploy**
    - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
-   - [ ] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
+   - [x] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
 5. **Cutover from www.amsat.org/track**
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
    - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
@@ -148,7 +153,7 @@ Remaining, in order. Items 1–4 are the first deploy; 5 is the cutover.
 
 ## Changelog and acknowledgments
 
-Changes are recorded in [CHANGELOG](CHANGELOG), in the same format as satellite-status: add an entry under "Unreleased" in each PR, and give it a date and commit when it's merged. People who built and maintained the tool are credited in [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md). The page footer links to both.
+Changes are recorded in [CHANGELOG](CHANGELOG), oldest to newest, in the same format as satellite-status: every PR adds an entry at the end, dated with its merge date (see [docs/agents/changelog-convention.md](docs/agents/changelog-convention.md)). People who built and maintained the tool are credited in [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md). The page footer links to both.
 
 ## License
 
