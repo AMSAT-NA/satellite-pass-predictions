@@ -88,3 +88,12 @@ Earlier:
       tools/compare-engine.sh. Closes the containerization work; the
       cutover from www.amsat.org/track continues in issue #11.
       (Issue #2, PR #10)
+
+2026-12-05:
+    - Automatic base-image updates: Dockerfile base images are pinned to a
+      digest (tag@sha256) and Dependabot checks them daily, along with
+      GitHub Actions weekly. Digest, patch and minor updates merge and
+      deploy automatically once the PR's checks pass
+      (dependabot-automerge.yml); major updates wait for review. Deploy
+      results and updates needing review are posted to Discord. Dependabot
+      PRs do not add CHANGELOG entries. (PR #12)
