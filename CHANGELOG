@@ -96,4 +96,4 @@ Earlier:
       deploy automatically once the PR's checks pass
       (dependabot-automerge.yml); major updates wait for review. Deploy
       results and updates needing review are posted to Discord. Dependabot
-      PRs do not add CHANGELOG entries. (PR #__PR__)
+      PRs do not add CHANGELOG entries. (PR #12)
