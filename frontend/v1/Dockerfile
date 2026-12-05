@@ -1,7 +1,7 @@
 # Frontend image: serves / (pass predictions and the tracking map).
 # Reads all data from the API at API_INTERNAL_URL; no predict here.
 # Built and pushed to ACR by .github/workflows/cd.yml.
-FROM php:8.6-apache
+FROM php:8.6-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
 
 # Production PHP settings: errors to the log, and output buffering so the
 # saved-location cookie can be set after the page starts.
