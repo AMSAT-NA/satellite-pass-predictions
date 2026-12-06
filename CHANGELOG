@@ -1,6 +1,6 @@
 AMSAT Online Satellite Pass Predictions Tool
-Site: https://track.amsat.org (formerly https://www.amsat.org/track/)
-API: https://track.amsat.org/api/v1/ (documentation: docs/api.md)
+Site: https://predict.amsat.org (formerly https://www.amsat.org/track/)
+API: https://predict.amsat.org/api/v1/ (documentation: docs/api.md)
 
 Entries before 2026 are reconstructed from comments in the code; the
 original launch date isn't recorded.
@@ -88,3 +88,8 @@ Earlier:
       tools/compare-engine.sh. Closes the containerization work; the
       cutover from www.amsat.org/track continues in issue #11.
       (Issue #2, PR #10)
+TBD:
+    - Moved from track.amsat.org to predict.amsat.org. The site isn't in
+      production yet, so track.amsat.org is dropped without a redirect.
+      www.amsat.org/track will redirect to predict.amsat.org at the
+      cutover. (Issue #11, PR #13)
