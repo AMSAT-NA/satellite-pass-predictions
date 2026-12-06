@@ -2,7 +2,7 @@
 
 AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>; moving to <https://predict.amsat.org>.
 
-> **Status:** live at <https://predict.amsat.org> (predict.amsat.org until 2026-12-06), not yet in production, since 2026-12-01: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
+> **Status:** running since 2026-12-01 at <https://predict.amsat.org> (track.amsat.org until 2026-12-06), not yet in production: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
 
 ## Repository structure
 

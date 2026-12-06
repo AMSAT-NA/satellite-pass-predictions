@@ -92,4 +92,4 @@ TBD:
     - Moved from track.amsat.org to predict.amsat.org. The site isn't in
       production yet, so track.amsat.org is dropped without a redirect.
       www.amsat.org/track will redirect to predict.amsat.org at the
-      cutover. (Issue #11, PR #12)
+      cutover. (Issue #11, PR #13)
