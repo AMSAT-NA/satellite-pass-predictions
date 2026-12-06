@@ -1,8 +1,8 @@
 # satellite-pass-predictions
 
-AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>; moving to <https://track.amsat.org>.
+AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>; moving to <https://predict.amsat.org>.
 
-> **Status:** live at <https://track.amsat.org> since 2026-12-01: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
+> **Status:** running since 2026-12-01 at <https://predict.amsat.org> (track.amsat.org until 2026-12-06), not yet in production: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
 
 ## Repository structure
 
@@ -145,11 +145,11 @@ Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 5.
    - [x] Secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
    - [x] `GPDATA_FEED_URL`
 4. **First deploy**
-   - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://track.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
-   - [x] Check the pages and the API on track.amsat.org; Uptime Kuma monitor on `https://track.amsat.org/api/v1/health.php`
-5. **Cutover from www.amsat.org/track** (tracked in #11, including the choice between track.amsat.org and predict.amsat.org)
+   - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://predict.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
+   - [x] Check the pages and the API on predict.amsat.org; Uptime Kuma monitor on `https://predict.amsat.org/api/v1/health.php`
+5. **Cutover from www.amsat.org/track** (tracked in #11)
    - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
-   - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://track.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
+   - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://predict.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
    - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
 
 ## Changelog and acknowledgments
