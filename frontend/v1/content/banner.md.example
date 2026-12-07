@@ -2,14 +2,29 @@
   Template, not the live banner. Tracked in git.
 
   To show a banner: on the server, create banner.md in this folder
-  (/opt/services/satellite-pass-predictions/content/banner.md on azure193)
-  and write the announcement. It appears on the next page load: no restart
+  (/opt/services/satellite-pass-predictions/content/banner.md on azure193),
+  starting from this file. It appears on the next page load: no restart
   or deploy needed. banner.md is never committed and CD never touches it.
 
   To remove the banner: delete banner.md or empty it.
 
-  Markdown and raw HTML both work. Links always open in a new tab.
+  The banners on predict.amsat.org and status.amsat.org use the light blue
+  information box below. It's HTML because Markdown can't set colours or
+  borders. Inside an HTML block, Markdown isn't converted, so use HTML
+  there too: <strong> for bold, <a href="…"> for links, <br><br> between
+  paragraphs. Keep the same colours on both sites so announcements look
+  the same.
+
+  For a plain announcement without the box, Markdown works on its own:
+
+    **Heads up:** pass predictions are moving on 1 January.
+    [More information](https://www.amsat.org/).
+
+  Links always open in a new tab; no target attribute needed.
 -->
 
-**Heads up:** pass predictions are moving to a new address on 1 January.
-Your bookmarks will keep working. [More information](https://www.amsat.org/).
+<div style="background:#d9edf7; border:1px solid #9acfea; border-left:6px solid #31708f; border-radius:4px; padding:10px 14px; color:#1f4e66;">
+<strong>Heads up:</strong> pass predictions are moving to a new address on 1 January.
+<br><br>
+Your bookmarks will keep working. <a href="https://www.amsat.org/" style="color:#1f4e66; font-weight:bold;">More information</a>.
+</div>

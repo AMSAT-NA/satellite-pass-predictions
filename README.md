@@ -72,7 +72,7 @@ The pages keep the classic www.amsat.org/track look: the layout and colours of t
 
 ## Site banner
 
-Same approach as satellite-status. To show an announcement on both pages, create `content/banner.md` on the server: `/opt/services/satellite-pass-predictions/content/banner.md` on azure193. Markdown and raw HTML both work, and links always open in a new tab. It appears on the next page load, with no restart or deploy. Delete or empty the file to remove it. The file is never committed, and CD never touches it; `content/banner.md.example` is the template, and CD copies it next to the live file.
+Same approach as satellite-status. To show an announcement on both pages, create `content/banner.md` on the server: `/opt/services/satellite-pass-predictions/content/banner.md` on azure193. Markdown and raw HTML both work, and links always open in a new tab. The live banners on both sites use a light blue information box, which has to be HTML (Markdown can't set colours); `content/banner.md.example` has it ready to copy, with the same colours as status.amsat.org. It appears on the next page load, with no restart or deploy. Delete or empty the file to remove it. The file is never committed, and CD never touches it; `content/banner.md.example` is the template, and CD copies it next to the live file.
 
 The pages show it in an `<iframe>` (`banner.php`), so a broken banner can't break the page around it.
 

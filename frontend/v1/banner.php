@@ -14,8 +14,9 @@ require_once __DIR__ . '/lib/Parsedown.php';
 function spp_banner_document($body)
 {
 	$doc = "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><style>"
-		. 'body{margin:8px 12px;font-family:Verdana,Arial,sans-serif;font-size:14px;line-height:1.4;color:#222;background:#fffbe6}'
-		. 'a{color:#003366}p{margin:4px 0}'
+		// Same look as satellite-status's banner: plain text on white, no box.
+		. 'body{margin:8px 12px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.42857143;color:#333;background:#fff}'
+		. 'a{color:#648fff}'
 		. '</style></head><body>' . $body
 		. '<script>function h(){parent.postMessage({source:"spp-banner",height:document.documentElement.scrollHeight},location.origin)}'
 		. 'addEventListener("DOMContentLoaded",h);addEventListener("load",h);</script>'
