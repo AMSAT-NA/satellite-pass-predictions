@@ -1,5 +1,9 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-07 (2)
+* **Creation**: Added [agents/new-repo-checklist](/docs/agents/new-repo-checklist.md): settings a new repository needs
+  that files can't turn on, starting with Dependabot alerts and security updates.
+
 ## 2026-12-07
 * **Creation**: Added [agents/api-docs-convention](/docs/agents/api-docs-convention.md): the API documentation
   setup shared with satellite-status, and why the OpenAPI document is generated (swagger-php) and checked in CI.

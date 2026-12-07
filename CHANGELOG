@@ -109,10 +109,13 @@ Earlier:
       banner template (content/banner.md.example) now starts from the
       light blue HTML information box both sites use. (PR #15)
     - Automatic dependency updates: Dockerfile base images are pinned to
-      a digest (tag@sha256). Dependabot checks them daily and GitHub
-      Actions weekly, waits out a 3-day cooldown (security updates are
-      not delayed), and its digest, patch and minor updates merge and
-      deploy automatically once their checks pass; major updates wait for
-      review. Deploy results, updates needing review and a daily digest
-      of deploys, merges and failed runs are posted to Discord.
-      Dependabot PRs do not add CHANGELOG entries. (PR #12)
+      a digest (tag@sha256). Dependabot checks them daily, and GitHub
+      Actions and Composer (swagger-php, dev only) weekly, waits out a
+      3-day cooldown (security updates are not delayed), and its digest,
+      patch and minor updates merge and deploy automatically once their
+      checks pass; major updates wait for review. Deploy results,
+      updates needing review and a daily digest of deploys, merges and
+      failed runs are posted to Discord. Dependabot PRs do not add
+      CHANGELOG entries. docs/agents/new-repo-checklist.md reminds
+      whoever sets up a repository to turn on Dependabot security
+      updates, which is a setting, not a file. (PR #12)

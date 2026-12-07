@@ -1,4 +1,4 @@
-# Dependabot: base images, third-party compose images and GitHub Actions.
+# Dependabot: base images, GitHub Actions and Composer (dev tooling).
 # Digest, patch and minor updates (every ecosystem) are merged and deployed
 # automatically by .github/workflows/dependabot-automerge.yml after the
 # cooldown below and once checks pass; majors wait for review.
@@ -36,5 +36,24 @@ updates:
       prefix: "chore(deps)"
     groups:
       github-actions-minor-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  # Composer: dev-only tooling (swagger-php generates api/v1/openapi.json;
+  # nothing from vendor/ ships in the images). A swagger-php update can
+  # change the generated document, which the CI openapi job catches before
+  # the update merges.
+  - package-ecosystem: composer
+    directories:
+      - "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      # Wait before taking a release, so a malicious or broken version is
+      # usually pulled first. Security updates are not delayed.
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      composer-minor-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
