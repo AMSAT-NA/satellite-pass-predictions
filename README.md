@@ -1,6 +1,6 @@
 # satellite-pass-predictions
 
-AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API. Live today at <https://www.amsat.org/track/>; moving to <https://predict.amsat.org>.
+AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API ([documentation](https://predict.amsat.org/api/v1/overview.php), [Swagger UI](https://predict.amsat.org/api/v1/docs.php)). Live today at <https://www.amsat.org/track/>; moving to <https://predict.amsat.org>.
 
 > **Status:** running since 2026-12-01 at <https://predict.amsat.org> (track.amsat.org until 2026-12-06), not yet in production: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
 
@@ -9,11 +9,10 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | Path | What it is |
 |---|---|
 | `frontend/v1/` | Pages served at `/`: `index.php` (pass prediction form and results), `satloc.php` (tracking map), `lang/` (English and Spanish text), `assets/` (map image, JavaScript, CSS), `lib/bootstrap.php` (config, input checks, API client, layout). Never runs predict; reads everything from the API |
-| `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`, `index.php`. `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
+| `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`; the documentation, as in satellite-status: `overview.php` (for people), `docs.php` (Swagger UI), `openapi.php` serving `openapi.json` (the OpenAPI 3.0 contract, generated from `openapi_spec.php` by swagger-php; see [the convention](docs/agents/api-docs-convention.md)), and `index.php` (JSON discovery document, also at `/api/`). `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
 | `api/v1/predict/` | The predict engine's source: stock PREDICT 2.3.1, AMSAT's patches and the build script. See [its README](api/v1/predict/README.md) |
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
 | `frontend/v1/banner.php`, `content/` | Site banner (see [below](#site-banner)) |
-| `docs/api.md` | [API documentation](docs/api.md) |
 | `docs/agents/` | Conventions for issues, PRs and the CHANGELOG, for people and AI agents ([docs/agents](docs/agents/index.md)) |
 | `CHANGELOG`, `ACKNOWLEDGMENTS.md` | [Changelog](CHANGELOG) and [acknowledgments](ACKNOWLEDGMENTS.md), linked from the page footer |
 | `tools/compare-engine.sh` | Runs a fixed set of predict commands with a given engine and elements file, for comparing two engine builds (see [the predict README](api/v1/predict/README.md#where-it-came-from)) |
@@ -81,7 +80,7 @@ The pages show it in an `<iframe>` (`banner.php`), so a broken banner can't brea
 
 ```bash
 docker compose up --build
-# pages: http://localhost:8080/    API: http://localhost:8081/api/v1/
+# pages: http://localhost:8080/    API: http://localhost:8081/api/v1/  (docs: …/api/v1/overview.php, …/api/v1/docs.php)
 ```
 
 The local stack runs the real engine on the fixture feed's elements. Those are synthetic orbits, so the passes are computed properly but aren't real satellites' passes. To use the real feed: `GPDATA_FEED_URL=https://… docker compose up --build`.
@@ -93,6 +92,18 @@ PREDICT_BIN=$PWD/tests/fixtures/fake-predict PREDICT_TLE=$PWD/tests/fixtures/pre
 SATELLITES_FILE=$PWD/tests/fixtures/satellites.json API_INTERNAL_URL=http://127.0.0.1:8081/api/v1 \
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8081 tests/router.php
 ```
+
+## API documentation
+
+The API serves its own documentation, set up as in satellite-status: [overview](https://predict.amsat.org/api/v1/overview.php), [Swagger UI](https://predict.amsat.org/api/v1/docs.php), the OpenAPI document (`/api/v1/openapi.php`) and a discovery document (`/api/v1/`). The OpenAPI document is generated, never edited by hand:
+
+```bash
+composer install       # once: swagger-php (dev only; nothing ships in the images)
+# edit api/v1/openapi_spec.php, then:
+composer openapi       # writes api/v1/openapi.json; commit both
+```
+
+CI fails if `openapi.json` doesn't match its source. Why, and the rest of the setup: [docs/agents/api-docs-convention.md](docs/agents/api-docs-convention.md).
 
 ## Testing
 
@@ -128,7 +139,7 @@ Done (#2):
 - [x] One engine wrapper; dead code removed; all paths and settings from environment variables
 - [x] Satellite list and elements synced from the AMSAT GP feed, like satellite-status (replaces tlemgr's job and `objects.php`)
 - [x] Site templates (`paths.inc`, `lib/head.inc`, `lib/foot.inc`) and the missing map and grid-square JavaScript replaced with code in this repo
-- [x] API documented ([docs/api.md](docs/api.md))
+- [x] API documented: [overview](https://predict.amsat.org/api/v1/overview.php), [Swagger UI](https://predict.amsat.org/api/v1/docs.php) and OpenAPI document, as in satellite-status
 - [x] predict engine built from source in the API image: stock 2.3.1 plus Joe Fitzgerald's (KM1P) patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow
 

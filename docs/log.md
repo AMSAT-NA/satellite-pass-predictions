@@ -1,5 +1,10 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-07
+* **Creation**: Added [agents/api-docs-convention](/docs/agents/api-docs-convention.md): the API documentation
+  setup shared with satellite-status, and why the OpenAPI document is generated (swagger-php) and checked in CI.
+* **Update**: `api.md` removed; the API documentation is now served by the API (`overview.php`, `docs.php`).
+
 ## 2026-12-04
 * **Initialization**: Created the `docs/` knowledge bundle, following satellite-status.
 * **Creation**: Added [agents/issue-convention](/docs/agents/issue-convention.md): issue and PR title
