@@ -1,7 +1,7 @@
 <?php
 // GET /api/v1/track.php?object=<name>[&minutes=1..1800]
 // Sub-satellite points from now, one per minute (default 180 minutes).
-// See docs/api.md.
+// Documented in overview.php and openapi.json.
 
 require_once __DIR__ . '/lib/config.php';
 require_once __DIR__ . '/lib/http.php';

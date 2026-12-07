@@ -17,9 +17,6 @@ updates:
       # Wait before taking a release, so a malicious or broken version is
       # usually pulled first. Security updates are not delayed.
       default-days: 3
-      semver-patch-days: 3
-      semver-minor-days: 7
-      semver-major-days: 30
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -35,9 +32,6 @@ updates:
       # Wait before taking a release, so a malicious or broken version is
       # usually pulled first. Security updates are not delayed.
       default-days: 3
-      semver-patch-days: 3
-      semver-minor-days: 7
-      semver-major-days: 30
     commit-message:
       prefix: "chore(deps)"
     groups:
