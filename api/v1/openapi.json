@@ -1,0 +1,551 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "AMSAT Satellite Pass Predictions API",
+        "description": "Public API for amateur satellite pass predictions and ground tracks, computed by KD2BD's PREDICT from the AMSAT GP feed (refreshed twice a day). Predictions are for planning contacts, not precise scientific analysis. Before building on it, read the usage guidelines (linked as Terms of Service): identify your client with a descriptive User-Agent and cache results rather than polling.",
+        "termsOfService": "https://predict.amsat.org/api/v1/overview.php#usage",
+        "contact": {
+            "name": "AMSAT IT",
+            "url": "https://github.com/AMSAT-NA/satellite-pass-predictions/issues",
+            "email": "webmaster@amsat.org"
+        },
+        "license": {
+            "name": "GPL-2.0-or-later",
+            "url": "https://github.com/AMSAT-NA/satellite-pass-predictions/blob/main/LICENSE"
+        },
+        "version": "1.1"
+    },
+    "servers": [
+        {
+            "url": "/api/v1",
+            "description": "Current host"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Predictions",
+            "description": "Satellite list, pass predictions and ground tracks"
+        },
+        {
+            "name": "Metadata",
+            "description": "API metadata and health endpoints"
+        }
+    ],
+    "paths": {
+        "/passes.php": {
+            "get": {
+                "tags": [
+                    "Predictions"
+                ],
+                "summary": "List satellites, or predict upcoming passes over a location",
+                "operationId": "getPasses",
+                "description": "Two uses, from the original API:\n\n* **`?objects`** (no value) returns an object mapping each satellite name to its NORAD catalog number. It takes precedence over every other parameter.\n* **`?object=…` with `location`, or `lat` and `lon`,** returns the next passes over that location, earliest first. Passes whose maximum elevation is 0° are skipped. When both `location` and `lat`/`lon` are given, `location` is used.\n\nErrors return the body `[]`, as the original API did; use the status code to tell them apart.",
+                "parameters": [
+                    {
+                        "name": "objects",
+                        "in": "query",
+                        "description": "List the satellites instead of predicting passes. Needs no value.",
+                        "allowEmptyValue": true,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "object",
+                        "in": "query",
+                        "description": "Satellite name, exactly as listed by `passes.php?objects` (case-sensitive).",
+                        "schema": {
+                            "type": "string",
+                            "example": "ISS"
+                        }
+                    },
+                    {
+                        "name": "location",
+                        "in": "query",
+                        "description": "Maidenhead locator, 2, 4 or 6 characters. The south-west corner of the square is used.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Ra-r]{2}([0-9]{2}([A-Xa-x]{2})?)?$",
+                            "example": "FN42"
+                        }
+                    },
+                    {
+                        "name": "lat",
+                        "in": "query",
+                        "description": "Latitude in degrees, north positive. Use with `lon` instead of `location`.",
+                        "schema": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90,
+                            "example": 42.36
+                        }
+                    },
+                    {
+                        "name": "lon",
+                        "in": "query",
+                        "description": "Longitude in degrees, **east positive** (Boston is -71.06).",
+                        "schema": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180,
+                            "example": -71.06
+                        }
+                    },
+                    {
+                        "name": "alt",
+                        "in": "query",
+                        "description": "Observer altitude in metres.",
+                        "schema": {
+                            "type": "number",
+                            "minimum": -500,
+                            "maximum": 9000,
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "count",
+                        "in": "query",
+                        "description": "Number of passes. Values outside 1 to 50 fall back to the default.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "With `?objects`, the satellite list. Otherwise the upcoming passes, earliest first (`[]` if none were predicted).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SatelliteList"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Pass"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "examples": {
+                                    "objects": {
+                                        "summary": "passes.php?objects",
+                                        "value": {
+                                            "AO-07": 7530,
+                                            "UO-11": 14781,
+                                            "ISS": 25544,
+                                            "SO-50": 27607,
+                                            "AO-91": 43017
+                                        }
+                                    },
+                                    "passes": {
+                                        "summary": "passes.php?object=ISS&location=FN42",
+                                        "value": [
+                                            {
+                                                "AOS_time": "2026-11-29T14:05:00Z",
+                                                "pass_duration": "PT00H10M24S",
+                                                "AOS_azimuth": 212,
+                                                "max_elevation": 38,
+                                                "max_elev_azimuth": 140,
+                                                "LOS_azimuth": 61,
+                                                "LOS_time": "2026-11-29T14:15:24Z"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or invalid parameter: unknown `object`, bad locator, `lat`, `lon` or `alt` out of range, or no location. Body `[]`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmptyList"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The satellite list is unavailable. Body `[]`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmptyList"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/track.php": {
+            "get": {
+                "tags": [
+                    "Predictions"
+                ],
+                "summary": "Ground track: the sub-satellite point once a minute",
+                "operationId": "getTrack",
+                "description": "The point on Earth directly below the satellite, once a minute from now until `minutes` from now (inclusive, so 181 points for the default). Positions are in whole degrees, predict's precision for tracks.",
+                "parameters": [
+                    {
+                        "name": "object",
+                        "in": "query",
+                        "description": "Satellite name, exactly as listed by `passes.php?objects` (case-sensitive).",
+                        "schema": {
+                            "type": "string",
+                            "example": "ISS"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "minutes",
+                        "in": "query",
+                        "description": "How far ahead, in minutes. Values outside 1 to 1800 fall back to the default.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1800,
+                            "default": 180
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The ground track.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Track"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Unknown or missing `object`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The engine returned no data, or the satellite list is unavailable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health.php": {
+            "get": {
+                "tags": [
+                    "Metadata"
+                ],
+                "summary": "Engine and data status",
+                "operationId": "getHealth",
+                "description": "`ok`: the engine, elements and satellite list are all available. `stale` (still 200): working, but the elements are older than the configured limit (default 72 hours). `down` (503): the engine, the elements file or the satellite list is missing.",
+                "responses": {
+                    "200": {
+                        "description": "Status `ok` or `stale`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Status `down`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/openapi.php": {
+            "get": {
+                "tags": [
+                    "Metadata"
+                ],
+                "summary": "This OpenAPI document",
+                "operationId": "getOpenApi",
+                "responses": {
+                    "200": {
+                        "description": "The OpenAPI 3.0 document.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "SatelliteList": {
+                "type": "object",
+                "description": "Satellite name → NORAD catalog number. Use the names as `object`.",
+                "additionalProperties": {
+                    "type": "integer"
+                },
+                "example": {
+                    "ISS": 25544,
+                    "SO-50": 27607
+                }
+            },
+            "Pass": {
+                "type": "object",
+                "required": [
+                    "AOS_time",
+                    "pass_duration",
+                    "AOS_azimuth",
+                    "max_elevation",
+                    "max_elev_azimuth",
+                    "LOS_azimuth",
+                    "LOS_time"
+                ],
+                "properties": {
+                    "AOS_time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-29T14:05:00Z",
+                        "description": "Acquisition of signal: the satellite rises above the horizon (UTC)."
+                    },
+                    "pass_duration": {
+                        "type": "string",
+                        "description": "ISO 8601 duration from AOS to LOS.",
+                        "example": "PT00H10M24S"
+                    },
+                    "AOS_azimuth": {
+                        "type": "integer",
+                        "description": "Azimuth at AOS, degrees.",
+                        "example": 212
+                    },
+                    "max_elevation": {
+                        "type": "integer",
+                        "description": "Highest elevation during the pass, degrees.",
+                        "example": 38
+                    },
+                    "max_elev_azimuth": {
+                        "type": "integer",
+                        "description": "Azimuth at the highest elevation, degrees.",
+                        "example": 140
+                    },
+                    "LOS_azimuth": {
+                        "type": "integer",
+                        "description": "Azimuth at loss of signal, degrees.",
+                        "example": 61
+                    },
+                    "LOS_time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-29T14:15:24Z",
+                        "description": "Loss of signal: the satellite sets (UTC). Added in 2026; equals AOS_time + pass_duration."
+                    }
+                }
+            },
+            "Track": {
+                "type": "object",
+                "required": [
+                    "object",
+                    "norad",
+                    "points"
+                ],
+                "properties": {
+                    "object": {
+                        "type": "string",
+                        "example": "ISS"
+                    },
+                    "norad": {
+                        "type": "integer",
+                        "example": 25544
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrackPoint"
+                        }
+                    }
+                }
+            },
+            "TrackPoint": {
+                "type": "object",
+                "required": [
+                    "time",
+                    "timestamp",
+                    "lat",
+                    "lon"
+                ],
+                "properties": {
+                    "time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-29T14:00:00Z"
+                    },
+                    "timestamp": {
+                        "type": "integer",
+                        "description": "Unix seconds.",
+                        "example": 1795960800
+                    },
+                    "lat": {
+                        "type": "integer",
+                        "description": "Latitude, north positive, whole degrees.",
+                        "example": 41
+                    },
+                    "lon": {
+                        "type": "integer",
+                        "description": "Longitude, east positive, whole degrees.",
+                        "example": -64
+                    }
+                }
+            },
+            "Health": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "predict",
+                    "tle",
+                    "satellites",
+                    "feed_sync",
+                    "version"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ok",
+                            "stale",
+                            "down"
+                        ]
+                    },
+                    "predict": {
+                        "type": "boolean",
+                        "description": "The engine is installed and executable."
+                    },
+                    "tle": {
+                        "type": "object",
+                        "properties": {
+                            "readable": {
+                                "type": "boolean"
+                            },
+                            "updated": {
+                                "type": "string",
+                                "format": "date-time",
+                                "example": "2026-11-29T14:05:00Z",
+                                "nullable": true,
+                                "description": "When the elements file was last written."
+                            },
+                            "age_hours": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 1.7
+                            }
+                        }
+                    },
+                    "satellites": {
+                        "type": "integer",
+                        "description": "Satellites in the list.",
+                        "example": 90
+                    },
+                    "feed_sync": {
+                        "$ref": "#/components/schemas/FeedSync"
+                    },
+                    "version": {
+                        "type": "string",
+                        "description": "The deployed git commit (`dev` when running locally).",
+                        "example": "c9c055fc"
+                    }
+                }
+            },
+            "FeedSync": {
+                "type": "object",
+                "nullable": true,
+                "description": "The last refresh of the satellite list and elements from the AMSAT GP feed. `null` before the first run. An aborted run keeps the previous files.",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ok",
+                            "aborted"
+                        ]
+                    },
+                    "time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-29T14:05:00Z"
+                    },
+                    "satellites": {
+                        "type": "integer",
+                        "example": 90
+                    },
+                    "skipped": {
+                        "type": "integer",
+                        "description": "Feed records that couldn't be used.",
+                        "example": 5
+                    },
+                    "skipped_records": {
+                        "type": "array",
+                        "description": "The records skipped (up to 50), each as `[name, reason]`.",
+                        "items": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "items": {
+                                "type": "string"
+                            },
+                            "example": [
+                                "LILIUM-4",
+                                "no NORAD_CAT_ID"
+                            ]
+                        }
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Why the run aborted; empty when ok."
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "required": [
+                    "error"
+                ],
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "unknown or missing object; see passes.php?objects for names"
+                    }
+                }
+            },
+            "EmptyList": {
+                "type": "array",
+                "maxItems": 0,
+                "items": {},
+                "example": []
+            }
+        }
+    }
+}

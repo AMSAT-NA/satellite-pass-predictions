@@ -4,7 +4,7 @@
 //   ?object=<name>&location=<grid>             next passes over a Maidenhead locator
 //   ?object=<name>&lat=<deg>&lon=<deg>[&alt=<m>]  next passes over a point (east-positive lon)
 //   optional &count=1..50 (default 10)
-// See docs/api.md. Errors keep the original response body "[]" so existing
+// Documented in overview.php and openapi.json. Errors keep the original response body "[]" so existing
 // clients that only check the body behave as before; the status code tells
 // them apart (400 bad request, 503 engine or data unavailable).
 

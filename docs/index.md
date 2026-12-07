@@ -14,4 +14,4 @@ See [log.md](log.md) for a history of changes to this bundle.
 # Sections
 
 * [agents/](agents/) - Conventions and guidance for AI agents working on this codebase
-* [api.md](api.md) - API documentation
+* API documentation lives with the API: `api/v1/overview.php` and `api/v1/openapi.json` (served at <https://predict.amsat.org/api/v1/overview.php> and `docs.php`)

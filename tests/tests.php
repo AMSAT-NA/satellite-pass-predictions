@@ -67,6 +67,7 @@ $p = json_decode($b, true);
 check('passes by grid: 10 passes', $s === 200 && is_array($p) && count($p) === 10, "status $s body " . substr($b, 0, 200));
 check('passes: original fields and LOS_time',
 	isset($p[0]) && array_keys($p[0]) === array('AOS_time', 'pass_duration', 'AOS_azimuth', 'max_elevation', 'max_elev_azimuth', 'LOS_azimuth', 'LOS_time'));
+$p0 = $p[0] ?? null;	// for the OpenAPI check below
 check('passes: values', isset($p[0]) && $p[0]['pass_duration'] === 'PT00H04M00S' && $p[0]['AOS_azimuth'] == 100 && $p[0]['max_elevation'] == 45
 	&& $p[0]['max_elev_azimuth'] == 160 && $p[0]['LOS_azimuth'] == 220 && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $p[0]['AOS_time']), json_encode($p[0] ?? null));
 check('passes by grid: predict gets FN42 as 42N 72W', strpos(calls()[0] ?? '', '[-q] [!AMSAT,42.000000,72.000000,0] [-p] [25544U]') !== false, calls()[0] ?? 'no call');
@@ -133,6 +134,46 @@ foreach (array('lib/predict.php', 'lib/config.php', 'lib/gpfeed.php', 'docker/bi
 }
 [$s, , $b] = req("$api/");
 check('api index lists endpoints', $s === 200 && strpos($b, 'track.php') !== false);
+
+echo "\nAPI documentation (OpenAPI, Swagger UI, overview, discovery)\n";
+
+[$s, $hdrs, $b] = req("$api/openapi.php");
+$spec = json_decode($b, true);
+check('openapi.php: OpenAPI 3.0 JSON', $s === 200 && ($spec['openapi'] ?? '') === '3.0.3' && isset($spec['info']['version'], $spec['paths']), "status $s");
+// Every endpoint script is documented; docs pages and the discovery document aren't endpoints.
+$scripts = array_map('basename', glob(dirname(__DIR__) . '/api/v1/*.php'));
+$undocumented = array_values(array_diff($scripts, array('index.php', 'docs.php', 'overview.php'),
+	array_map(function ($p) { return ltrim($p, '/'); }, array_keys($spec['paths'] ?? array()))));
+check('openapi: every endpoint script is documented', $undocumented === array(), 'missing: ' . implode(', ', $undocumented));
+$missingFile = array_values(array_filter(array_keys($spec['paths'] ?? array()), function ($p) { return !is_file(dirname(__DIR__) . '/api/v1' . $p); }));
+check('openapi: every documented path exists', $missingFile === array(), implode(', ', $missingFile));
+preg_match_all('#"\$ref":\s*"\#/components/schemas/([^"]+)"#', (string)file_get_contents(dirname(__DIR__) . '/api/v1/openapi.json'), $m);
+$badRefs = array_values(array_diff(array_unique($m[1]), array_keys($spec['components']['schemas'] ?? array())));
+check('openapi: every $ref resolves', $m[1] && $badRefs === array(), implode(', ', $badRefs));
+check('openapi: documents the passes.php parameters', array_column($spec['paths']['/passes.php']['get']['parameters'] ?? array(), 'name') === array('objects', 'object', 'location', 'lat', 'lon', 'alt', 'count'));
+check('openapi: Pass fields match the API', array_keys($spec['components']['schemas']['Pass']['properties'] ?? array()) === array_keys($p0 ?? array()), json_encode(array_keys($p0 ?? array())));
+
+[, , $hb] = req("$api/health.php");
+check('openapi: Health fields match the API', array_keys($spec['components']['schemas']['Health']['properties'] ?? array()) === array_keys((array)json_decode($hb, true)), substr($hb, 0, 200));
+[, , $tb] = req("$api/track.php?object=ISS&minutes=2");
+$tj = json_decode($tb, true);
+check('openapi: Track fields match the API', array_keys($spec['components']['schemas']['Track']['properties'] ?? array()) === array_keys((array)$tj)
+	&& array_keys($spec['components']['schemas']['TrackPoint']['properties'] ?? array()) === array_keys((array)($tj['points'][0] ?? array())), substr($tb, 0, 200));
+
+[$s, , $b] = req("$api/");
+$disc = json_decode($b, true);
+check('discovery: links to the docs', $s === 200 && ($disc['links']['overview'] ?? '') === "$api/overview.php" && ($disc['links']['docs'] ?? '') === "$api/docs.php"
+	&& ($disc['links']['openapi'] ?? '') === "$api/openapi.php", substr($b, 0, 300));
+check('discovery: endpoints from the OpenAPI document', count($disc['endpoints'] ?? array()) === count($spec['paths'] ?? array())
+	&& ($disc['endpoints'][0]['url'] ?? '') === "$api/passes.php" && ($disc['version'] ?? null) === ($spec['info']['version'] ?? false));
+[$s, , $b2] = req("$base/api/");
+check('discovery: also at /api/', $s === 200 && json_decode($b2, true) == $disc);
+
+[$s, , $b] = req("$api/docs.php");
+check('docs.php: Swagger UI on openapi.php', $s === 200 && strpos($b, 'swagger-ui-bundle.js') !== false && strpos($b, "url: './openapi.php'") !== false);
+[$s, , $b] = req("$api/overview.php");
+check('overview.php: usage guidelines, endpoints, version', $s === 200 && strpos($b, 'id="usage"') !== false && strpos($b, '/track.php?object=') !== false
+	&& strpos($b, 'Version ' . ($spec['info']['version'] ?? '?')) !== false && strpos($b, '<script') === false);
 
 echo "\nFeed sync (GP feed -> satellites.json + predict.tle)\n";
 
@@ -274,7 +315,7 @@ check('assets: versioned by the deployed commit (no stale CSS from the cache)', 
 check('assets: tracking page script and map versioned', strpos($sl, 'src="assets/track.js?v=0123456"') !== false && strpos($sl, 'src="assets/trackMap.jpg?v=0123456"') !== false);
 check('footer: deploy date and short commit', strpos($b, 'Last updated 11/29/2026 12:34 UTC (commit 0123456)') !== false);
 check('footer: Acknowledgments, API and Changelog links', strpos($b, '/blob/main/ACKNOWLEDGMENTS.md') !== false
-	&& strpos($b, '/blob/main/docs/api.md') !== false && strpos($b, '/blob/main/CHANGELOG') !== false);
+	&& strpos($b, 'href="/api/v1/overview.php"') !== false && strpos($b, '/blob/main/CHANGELOG') !== false);
 check('no banner without banner.md', strpos($b, 'site-banner') === false);
 [, , $b] = req("$web/banner.php");
 check('banner.php without banner.md: empty document', strpos($b, '<body></body>') !== false);

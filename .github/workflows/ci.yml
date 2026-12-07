@@ -142,7 +142,10 @@ jobs:
           curl -sf 'http://127.0.0.1:8081/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/lib/config.php)" = 403
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/docker/crontab); test "$code" = 403 -o "$code" = 404
-          curl -sf http://127.0.0.1:8081/api/ | grep -q 'passes.php'
+          curl -sf http://127.0.0.1:8081/api/ | jq -e '.links.docs == "http://127.0.0.1:8081/api/v1/docs.php" and (.endpoints | length) >= 4'
+          curl -sf http://127.0.0.1:8081/api/v1/openapi.php | jq -e '.openapi == "3.0.3" and .paths["/passes.php"] != null'
+          curl -sf http://127.0.0.1:8081/api/v1/docs.php | grep -q swagger-ui-bundle
+          curl -sf http://127.0.0.1:8081/api/v1/overview.php | grep -q 'id="usage"'
           curl -sf http://127.0.0.1:8080/ | grep -q '<option value="ISS"'
           curl -sf -X POST http://127.0.0.1:8080/index.php \
             --data 'doPredict=1&satellite=ISS&lat=42.36&latdir=+&lng=71.06&longdir=+&ele=20&count=10' | grep -c '<tr><td>' | grep -qx 10
