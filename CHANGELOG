@@ -119,3 +119,7 @@ Earlier:
       CHANGELOG entries. docs/agents/new-repo-checklist.md reminds
       whoever sets up a repository to turn on Dependabot security
       updates, which is a setting, not a file. (PR #12)
+TBD:
+    - License: the application is now MIT-licensed, with the authors'
+      agreement. The predict engine's source (api/v1/predict/) stays
+      GPL-2.0-or-later, with its own COPYING. (PR #7)

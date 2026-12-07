@@ -27,7 +27,7 @@ require_once __DIR__ . '/lib/version.php';
 			email: 'webmaster@amsat.org'
 		),
 		license: new OA\License(
-			name: 'GPL-2.0-or-later',
+			name: 'MIT',
 			url: 'https://github.com/AMSAT-NA/satellite-pass-predictions/blob/main/LICENSE'
 		),
 		version: API_VERSION

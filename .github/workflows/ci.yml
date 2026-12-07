@@ -223,6 +223,8 @@ jobs:
           # (stock predict stops reading after 24)
           curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=TechnoSat&location=FN42&count=1' | jq -e 'length == 1'
           curl -sf 'http://127.0.0.1:8082/api/v1/passes.php?object=S-Net%20C&location=FN42&count=1' | jq -e 'length == 1'
+          # The engine's GPL license ships in the image
+          docker exec api-real test -s /usr/local/share/doc/predict/COPYING
           # Engine source isn't served
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8082/api/v1/predict/build.sh); test "$code" = 403 -o "$code" = 404
 

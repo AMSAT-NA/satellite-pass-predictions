@@ -10,7 +10,7 @@
             "email": "webmaster@amsat.org"
         },
         "license": {
-            "name": "GPL-2.0-or-later",
+            "name": "MIT",
             "url": "https://github.com/AMSAT-NA/satellite-pass-predictions/blob/main/LICENSE"
         },
         "version": "1.1"
