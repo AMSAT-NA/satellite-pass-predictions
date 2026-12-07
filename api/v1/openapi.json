@@ -65,8 +65,8 @@
                         "description": "Latitude in degrees, north positive. Use with `lon` instead of `location`.",
                         "schema": {
                             "type": "number",
-                            "maximum": 90,
                             "minimum": -90,
+                            "maximum": 90,
                             "example": 42.36
                         }
                     },
@@ -76,8 +76,8 @@
                         "description": "Longitude in degrees, **east positive** (Boston is -71.06).",
                         "schema": {
                             "type": "number",
-                            "maximum": 180,
                             "minimum": -180,
+                            "maximum": 180,
                             "example": -71.06
                         }
                     },
@@ -87,9 +87,9 @@
                         "description": "Observer altitude in metres.",
                         "schema": {
                             "type": "number",
-                            "default": 0,
+                            "minimum": -500,
                             "maximum": 9000,
-                            "minimum": -500
+                            "default": 0
                         }
                     },
                     {
@@ -98,9 +98,9 @@
                         "description": "Number of passes. Values outside 1 to 50 fall back to the default.",
                         "schema": {
                             "type": "integer",
-                            "default": 10,
+                            "minimum": 1,
                             "maximum": 50,
-                            "minimum": 1
+                            "default": 10
                         }
                     }
                 ],
@@ -199,9 +199,9 @@
                         "description": "How far ahead, in minutes. Values outside 1 to 1800 fall back to the default.",
                         "schema": {
                             "type": "integer",
-                            "default": 180,
+                            "minimum": 1,
                             "maximum": 1800,
-                            "minimum": 1
+                            "default": 180
                         }
                     }
                 ],
@@ -296,17 +296,57 @@
     "components": {
         "schemas": {
             "SatelliteList": {
-                "description": "Satellite name to NORAD catalog number. Use the names as `object`.",
                 "type": "object",
+                "description": "Satellite name to NORAD catalog number. Use the names as `object`.",
+                "additionalProperties": {
+                    "type": "integer"
+                },
                 "example": {
                     "ISS": 25544,
                     "SO-50": 27607
-                },
-                "additionalProperties": {
-                    "type": "integer"
                 }
             },
             "Pass": {
+                "type": "object",
+                "properties": {
+                    "AOS_time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Acquisition of signal: the satellite rises above the horizon (UTC).",
+                        "example": "2026-11-29T14:05:00Z"
+                    },
+                    "pass_duration": {
+                        "type": "string",
+                        "description": "ISO 8601 duration from AOS to LOS.",
+                        "example": "PT00H10M24S"
+                    },
+                    "AOS_azimuth": {
+                        "type": "integer",
+                        "description": "Azimuth at AOS, degrees.",
+                        "example": 212
+                    },
+                    "max_elevation": {
+                        "type": "integer",
+                        "description": "Highest elevation during the pass, degrees.",
+                        "example": 38
+                    },
+                    "max_elev_azimuth": {
+                        "type": "integer",
+                        "description": "Azimuth at the highest elevation, degrees.",
+                        "example": 140
+                    },
+                    "LOS_azimuth": {
+                        "type": "integer",
+                        "description": "Azimuth at loss of signal, degrees.",
+                        "example": 61
+                    },
+                    "LOS_time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Loss of signal: the satellite sets (UTC). Added in 2026; equals AOS_time + pass_duration.",
+                        "example": "2026-11-29T14:15:24Z"
+                    }
+                },
                 "required": [
                     "AOS_time",
                     "pass_duration",
@@ -315,54 +355,10 @@
                     "max_elev_azimuth",
                     "LOS_azimuth",
                     "LOS_time"
-                ],
-                "properties": {
-                    "AOS_time": {
-                        "description": "Acquisition of signal: the satellite rises above the horizon (UTC).",
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2026-11-29T14:05:00Z"
-                    },
-                    "pass_duration": {
-                        "description": "ISO 8601 duration from AOS to LOS.",
-                        "type": "string",
-                        "example": "PT00H10M24S"
-                    },
-                    "AOS_azimuth": {
-                        "description": "Azimuth at AOS, degrees.",
-                        "type": "integer",
-                        "example": 212
-                    },
-                    "max_elevation": {
-                        "description": "Highest elevation during the pass, degrees.",
-                        "type": "integer",
-                        "example": 38
-                    },
-                    "max_elev_azimuth": {
-                        "description": "Azimuth at the highest elevation, degrees.",
-                        "type": "integer",
-                        "example": 140
-                    },
-                    "LOS_azimuth": {
-                        "description": "Azimuth at loss of signal, degrees.",
-                        "type": "integer",
-                        "example": 61
-                    },
-                    "LOS_time": {
-                        "description": "Loss of signal: the satellite sets (UTC). Added in 2026; equals AOS_time + pass_duration.",
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2026-11-29T14:15:24Z"
-                    }
-                },
-                "type": "object"
+                ]
             },
             "Track": {
-                "required": [
-                    "object",
-                    "norad",
-                    "points"
-                ],
+                "type": "object",
                 "properties": {
                     "object": {
                         "type": "string",
@@ -379,15 +375,14 @@
                         }
                     }
                 },
-                "type": "object"
+                "required": [
+                    "object",
+                    "norad",
+                    "points"
+                ]
             },
             "TrackPoint": {
-                "required": [
-                    "time",
-                    "timestamp",
-                    "lat",
-                    "lon"
-                ],
+                "type": "object",
                 "properties": {
                     "time": {
                         "type": "string",
@@ -395,32 +390,30 @@
                         "example": "2026-11-29T14:00:00Z"
                     },
                     "timestamp": {
-                        "description": "Unix seconds.",
                         "type": "integer",
+                        "description": "Unix seconds.",
                         "example": 1795960800
                     },
                     "lat": {
-                        "description": "Latitude, north positive, whole degrees.",
                         "type": "integer",
+                        "description": "Latitude, north positive, whole degrees.",
                         "example": 41
                     },
                     "lon": {
-                        "description": "Longitude, east positive, whole degrees.",
                         "type": "integer",
+                        "description": "Longitude, east positive, whole degrees.",
                         "example": -64
                     }
                 },
-                "type": "object"
+                "required": [
+                    "time",
+                    "timestamp",
+                    "lat",
+                    "lon"
+                ]
             },
             "Health": {
-                "required": [
-                    "status",
-                    "predict",
-                    "tle",
-                    "satellites",
-                    "feed_sync",
-                    "version"
-                ],
+                "type": "object",
                 "properties": {
                     "status": {
                         "type": "string",
@@ -431,46 +424,55 @@
                         ]
                     },
                     "predict": {
-                        "description": "The engine is installed and executable.",
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "The engine is installed and executable."
                     },
                     "tle": {
+                        "type": "object",
                         "properties": {
                             "readable": {
                                 "type": "boolean"
                             },
                             "updated": {
-                                "description": "When the elements file was last written.",
                                 "type": "string",
                                 "format": "date-time",
+                                "description": "When the elements file was last written.",
                                 "nullable": true
                             },
                             "age_hours": {
                                 "type": "number",
-                                "example": 1.7,
-                                "nullable": true
+                                "nullable": true,
+                                "example": 1.7
                             }
-                        },
-                        "type": "object"
+                        }
                     },
                     "satellites": {
-                        "description": "Satellites in the list.",
                         "type": "integer",
+                        "description": "Satellites in the list.",
                         "example": 90
                     },
                     "feed_sync": {
                         "$ref": "#/components/schemas/FeedSync"
                     },
                     "version": {
-                        "description": "The deployed git commit (`dev` when running locally).",
                         "type": "string",
+                        "description": "The deployed git commit (`dev` when running locally).",
                         "example": "c9c055fc"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "status",
+                    "predict",
+                    "tle",
+                    "satellites",
+                    "feed_sync",
+                    "version"
+                ]
             },
             "FeedSync": {
+                "type": "object",
                 "description": "The last refresh of the satellite list and elements from the AMSAT GP feed. `null` before the first run. An aborted run keeps the previous files.",
+                "nullable": true,
                 "properties": {
                     "status": {
                         "type": "string",
@@ -489,20 +491,20 @@
                         "example": 90
                     },
                     "skipped": {
-                        "description": "Feed records that couldn't be used.",
                         "type": "integer",
+                        "description": "Feed records that couldn't be used.",
                         "example": 5
                     },
                     "skipped_records": {
-                        "description": "The records skipped (up to 50), each as `[name, reason]`.",
                         "type": "array",
+                        "description": "The records skipped (up to 50), each as `[name, reason]`.",
                         "items": {
                             "type": "array",
                             "items": {
                                 "type": "string"
                             },
-                            "maxItems": 2,
                             "minItems": 2,
+                            "maxItems": 2,
                             "example": [
                                 "LILIUM-4",
                                 "no NORAD_CAT_ID"
@@ -510,28 +512,26 @@
                         }
                     },
                     "message": {
-                        "description": "Why the run aborted; empty when ok.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Why the run aborted; empty when ok."
                     }
-                },
-                "type": "object",
-                "nullable": true
+                }
             },
             "Error": {
-                "required": [
-                    "error"
-                ],
+                "type": "object",
                 "properties": {
                     "error": {
                         "type": "string",
                         "example": "unknown or missing object; see passes.php?objects for names"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "error"
+                ]
             },
             "EmptyList": {
-                "description": "Always `[]`.",
                 "type": "array",
+                "description": "Always `[]`.",
                 "items": {
                     "type": "object"
                 },
