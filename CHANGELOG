@@ -104,3 +104,5 @@ Earlier:
       docs/agents/api-docs-convention.md explains why. API version 1.1.
       The page footer's API link goes to the overview; docs/api.md is
       replaced by it. (PR #14)
+    - Site banner styled like satellite-status's: plain text on white,
+      centered at 75% of the page width, instead of a yellow box. (PR #15)
