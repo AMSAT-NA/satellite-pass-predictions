@@ -105,4 +105,6 @@ Earlier:
       The page footer's API link goes to the overview; docs/api.md is
       replaced by it. (PR #14)
     - Site banner styled like satellite-status's: plain text on white,
-      centered at 75% of the page width, instead of a yellow box. (PR #15)
+      centered at 75% of the page width, instead of a yellow box. The
+      banner template (content/banner.md.example) now starts from the
+      light blue HTML information box both sites use. (PR #15)
