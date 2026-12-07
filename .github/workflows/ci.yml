@@ -119,7 +119,7 @@ jobs:
           echo END-OPENAPI-GENERATED
       - name: Keep the generated files
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: openapi-generated
           path: |
