@@ -67,6 +67,9 @@ jobs:
           cache-to: type=gha,mode=max,scope=frontend
 
   deploy:
+    concurrency:
+      group: deploy-azure193-${{ github.repository }}
+      cancel-in-progress: false
     name: Deploy to azure193
     runs-on: ubuntu-latest
     needs: push
@@ -119,3 +122,35 @@ jobs:
           BODY=$(curl -sf --retry 36 --retry-delay 5 --retry-all-errors "https://predict.amsat.org/api/v1/health.php")   # up to 3 min: first deploy waits for its certificate
           echo "$BODY"
           echo "$BODY" | jq -e --arg sha "${{ github.sha }}" '.version == $sha and (.status == "ok" or .status == "stale")'
+
+  # ── Discord: deploy result ───────────────────────────────────────────────────
+  # Needs the DISCORD_WEBHOOK_URL Actions secret (org-level). Silent if unset.
+  notify:
+    name: Discord notification
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    if: |
+      always() &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ) &&
+      needs.deploy.result != 'skipped'
+    steps:
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.deploy.result }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$DISCORD_WEBHOOK_URL" ] || { echo "No DISCORD_WEBHOOK_URL secret; skipping"; exit 0; }
+          repo="${GITHUB_REPOSITORY#*/}"
+          subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message | split("\n")[0]')
+          author=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.author.login // .commit.author.name')
+          link="[\`${SHA:0:7}\`](https://github.com/$GITHUB_REPOSITORY/commit/$SHA)"
+          case "$RESULT" in
+            success) msg="✅ **$repo** deployed to azure193 — $link $subject (by $author)" ;;
+            *)       msg="❌ **$repo** deploy **$RESULT** — $link $subject (by $author). [Run]($RUN_URL)" ;;
+          esac
+          jq -n --arg c "$msg" '{content: $c, flags: 4}' |
+            curl -sf -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK_URL"
