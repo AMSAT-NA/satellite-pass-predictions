@@ -26,7 +26,7 @@ define('BANNER_FILE', spp_env('BANNER_FILE', __DIR__ . '/../content/banner.md'))
 // Set by CD at deploy time; absent in local dev, so both are optional.
 define('APP_COMMIT_SHA', spp_env('APP_COMMIT_SHA', ''));
 define('APP_DEPLOYED_AT', spp_env('APP_DEPLOYED_AT', ''));
-// Where the footer's Acknowledgments / API / Changelog links point.
+// Where the footer's Acknowledgments / Changelog links point (API: /api/v1/overview.php).
 define('REPO_URL', 'https://github.com/AMSAT-NA/satellite-pass-predictions');
 
 // Languages with a strings file in lang/. Add new ones here.
@@ -202,7 +202,7 @@ function spp_foot()
 		. "Questions? E-mail support at: webmaster@amsat.org</div>\n"
 		. '<div class="right">' . $deployed
 		. $link(REPO_URL . '/blob/main/ACKNOWLEDGMENTS.md', 'Acknowledgments') . ' &middot; '
-		. $link(REPO_URL . '/blob/main/docs/api.md', 'API') . ' &middot; '
+		. $link('/api/v1/overview.php', 'API') . ' &middot; '
 		. $link(REPO_URL . '/blob/main/CHANGELOG', 'Changelog') . ' &middot; '
 		. $link('https://www.amsat.org/donations/amsat-general-fund-donations/', 'Support AMSAT') . "</div>\n"
 		. "</footer>\n</div>\n</body>\n</html>\n";

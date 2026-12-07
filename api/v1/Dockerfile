@@ -39,9 +39,10 @@ RUN mkdir -p /data && chown www-data:www-data /data
 COPY docker/apache.conf /etc/apache2/conf-enabled/satellite-pass-predictions.conf
 
 # The web root gets api/v1/ minus its image-only files (docker/: the sync
-# job, its crontab, the entrypoint; predict/: the engine source).
+# job, its crontab, the entrypoint; predict/: the engine source) and the
+# OpenAPI source (openapi_spec.php; openapi.json is what's served).
 COPY . /var/www/html/api/v1/
-RUN rm -rf /var/www/html/api/v1/Dockerfile /var/www/html/api/v1/.dockerignore /var/www/html/api/v1/docker /var/www/html/api/v1/predict \
+RUN rm -rf /var/www/html/api/v1/Dockerfile /var/www/html/api/v1/.dockerignore /var/www/html/api/v1/docker /var/www/html/api/v1/predict /var/www/html/api/v1/openapi_spec.php \
     && ln -s v1/index.php /var/www/html/api/index.php
 
 # supercronic runs the feed sync on a schedule. Pinned by version and

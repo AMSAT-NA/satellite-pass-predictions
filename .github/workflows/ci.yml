@@ -82,6 +82,50 @@ jobs:
             $moved = array_filter(array_intersect_key($feed, $old), fn($id, $n) => $old[$n] !== $id, ARRAY_FILTER_USE_BOTH);
             foreach ($moved as $n => $id) echo "  NORAD number differs: $n feed $id, dallas190 {$old[$n]}\n";'
 
+  # api/v1/openapi.json is generated from api/v1/openapi_spec.php by
+  # swagger-php and committed (docs/agents/api-docs-convention.md says why).
+  # Regenerate it and fail if the committed copy differs, so the served
+  # document can't drift from its source. Compares file contents (cmp),
+  # not git diff, which can see a stat-only change inside a container.
+  # On failure the generated file (and composer.lock, if missing) is
+  # uploaded as an artifact to commit.
+  openapi:
+    needs: php-version
+    runs-on: ubuntu-latest
+    container: php:${{ needs.php-version.outputs.php }}-cli
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install swagger-php
+        run: |
+          apt-get update -yqq
+          apt-get install -yqq --no-install-recommends git unzip
+          curl -sS https://getcomposer.org/installer | php -- --quiet
+          php composer.phar install --no-progress --no-interaction
+      - name: openapi.json is up to date with openapi_spec.php
+        run: |
+          cp api/v1/openapi.json /tmp/openapi.committed.json
+          php composer.phar run openapi
+          if ! cmp -s /tmp/openapi.committed.json api/v1/openapi.json; then
+            diff -u /tmp/openapi.committed.json api/v1/openapi.json | tee /tmp/openapi.diff || true
+            echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json (the generated file is in this run's openapi-generated artifact). Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+            exit 1
+          fi
+      - name: Print the generated files (for sandboxes that can't download artifacts)
+        if: failure()
+        run: |
+          # Decode the downloaded job log with: sed -n '/Z BEGIN-OPENAPI-GENERATED$/,/Z END-OPENAPI-GENERATED$/p' job.log | sed '1d;$d' | cut -d' ' -f2- | base64 -d | tar xz
+          echo BEGIN-OPENAPI-GENERATED
+          tar cz api/v1/openapi.json $(test -f composer.lock && echo composer.lock) | base64 -w 76
+          echo END-OPENAPI-GENERATED
+      - name: Keep the generated files
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-generated
+          path: |
+            api/v1/openapi.json
+            composer.lock
+
   tests:
     needs: php-version
     runs-on: ubuntu-latest
@@ -142,7 +186,10 @@ jobs:
           curl -sf 'http://127.0.0.1:8081/api/v1/track.php?object=ISS' | jq -e '.points | length == 180'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/lib/config.php)" = 403
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/docker/crontab); test "$code" = 403 -o "$code" = 404
-          curl -sf http://127.0.0.1:8081/api/ | grep -q 'passes.php'
+          curl -sf http://127.0.0.1:8081/api/ | jq -e '.links.docs == "http://127.0.0.1:8081/api/v1/docs.php" and (.endpoints | length) >= 4'
+          curl -sf http://127.0.0.1:8081/api/v1/openapi.php | jq -e '.openapi == "3.0.3" and .paths["/passes.php"] != null'
+          curl -sf http://127.0.0.1:8081/api/v1/docs.php | grep -q swagger-ui-bundle
+          curl -sf http://127.0.0.1:8081/api/v1/overview.php | grep -q 'id="usage"'
           curl -sf http://127.0.0.1:8080/ | grep -q '<option value="ISS"'
           curl -sf -X POST http://127.0.0.1:8080/index.php \
             --data 'doPredict=1&satellite=ISS&lat=42.36&latdir=+&lng=71.06&longdir=+&ele=20&count=10' | grep -c '<tr><td>' | grep -qx 10

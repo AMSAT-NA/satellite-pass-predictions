@@ -20,5 +20,6 @@ Predictions are computed by **PREDICT**, written by **John A. Magliacane, KD2BD*
 ## Links
 
 - Pass predictions: <https://predict.amsat.org>
-- API documentation: [docs/api.md](docs/api.md)
+- API documentation: <https://predict.amsat.org/api/v1/overview.php>
+- Swagger documentation: <https://predict.amsat.org/api/v1/docs.php>
 - Changelog: [CHANGELOG](CHANGELOG)

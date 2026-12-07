@@ -1,6 +1,6 @@
 AMSAT Online Satellite Pass Predictions Tool
 Site: https://predict.amsat.org (formerly https://www.amsat.org/track/)
-API: https://predict.amsat.org/api/v1/ (documentation: docs/api.md)
+API: https://predict.amsat.org/api/v1/ (documentation: https://predict.amsat.org/api/v1/overview.php)
 
 Entries before 2026 are reconstructed from comments in the code; the
 original launch date isn't recorded.
@@ -93,6 +93,17 @@ Earlier:
       production yet, so track.amsat.org is dropped without a redirect.
       www.amsat.org/track will redirect to predict.amsat.org at the
       cutover. (Issue #11, PR #13)
+2026-12-07:
+    - API documentation set up as in satellite-status: an overview page
+      with usage guidelines (/api/v1/overview.php), a Swagger UI
+      (/api/v1/docs.php) and an OpenAPI 3.0 document (/api/v1/openapi.php).
+      /api/v1/ and /api/ now return a JSON discovery document listing the
+      endpoints and these links, instead of plain text. The OpenAPI
+      document is generated from api/v1/openapi_spec.php by swagger-php
+      (composer openapi), and CI fails if the committed copy is stale;
+      docs/agents/api-docs-convention.md explains why. API version 1.1.
+      The page footer's API link goes to the overview; docs/api.md is
+      replaced by it. (PR #14)
 TBD:
     - License: the application is now MIT-licensed, with the authors'
       agreement. The predict engine's source (api/v1/predict/) stays
