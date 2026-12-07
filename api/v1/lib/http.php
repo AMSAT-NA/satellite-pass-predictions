@@ -38,7 +38,7 @@ function spp_api_url($path = '')
 	return $proto . '://' . $host . '/api/v1/' . ltrim($path, '/');
 }
 
-// The OpenAPI document (openapi.json, maintained by hand), decoded, or null.
+// The OpenAPI document (openapi.json, generated from openapi_spec.php), decoded, or null.
 function spp_openapi()
 {
 	$spec = @json_decode((string)@file_get_contents(__DIR__ . '/../openapi.json'), true);

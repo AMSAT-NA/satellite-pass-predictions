@@ -98,6 +98,9 @@ Earlier:
       with usage guidelines (/api/v1/overview.php), a Swagger UI
       (/api/v1/docs.php) and an OpenAPI 3.0 document (/api/v1/openapi.php).
       /api/v1/ and /api/ now return a JSON discovery document listing the
-      endpoints and these links, instead of plain text. The page footer's
-      API link goes to the overview; docs/api.md is replaced by it.
-      (PR #14)
+      endpoints and these links, instead of plain text. The OpenAPI
+      document is generated from api/v1/openapi_spec.php by swagger-php
+      (composer openapi), and CI fails if the committed copy is stale;
+      docs/agents/api-docs-convention.md explains why. API version 1.1.
+      The page footer's API link goes to the overview; docs/api.md is
+      replaced by it. (PR #14)

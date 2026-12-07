@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/lib/config.php';
 require_once __DIR__ . '/lib/http.php';
+require_once __DIR__ . '/lib/version.php';
 
 $spec = spp_openapi();
 if ($spec === null)
@@ -28,7 +29,7 @@ foreach ($spec['paths'] as $path => $operations) {
 
 spp_json(array(
 	'name'      => $spec['info']['title'] ?? 'AMSAT Satellite Pass Predictions API',
-	'version'   => $spec['info']['version'] ?? null,
+	'version'   => API_VERSION,
 	'links'     => array(
 		'self'      => spp_api_url(),
 		'overview'  => spp_api_url('overview.php'),

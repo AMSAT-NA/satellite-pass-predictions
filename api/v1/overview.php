@@ -2,13 +2,14 @@
 // GET /api/v1/overview.php
 // The API documentation for people: usage guidelines, endpoints, response
 // shapes, and compatibility with the original API. The machine-readable
-// contract is openapi.json (Swagger UI at docs.php); keep the two in step.
+// contract is generated from openapi_spec.php (Swagger UI at docs.php);
+// keep the two in step.
 
 require_once __DIR__ . '/lib/config.php';
 require_once __DIR__ . '/lib/http.php';
+require_once __DIR__ . '/lib/version.php';
 
-$spec = spp_openapi();
-$version = $spec['info']['version'] ?? '1';
+$version = API_VERSION;
 $base = rtrim(spp_api_url(), '/');
 $repo = 'https://github.com/AMSAT-NA/satellite-pass-predictions';
 $h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };

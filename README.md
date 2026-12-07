@@ -9,7 +9,7 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 | Path | What it is |
 |---|---|
 | `frontend/v1/` | Pages served at `/`: `index.php` (pass prediction form and results), `satloc.php` (tracking map), `lang/` (English and Spanish text), `assets/` (map image, JavaScript, CSS), `lib/bootstrap.php` (config, input checks, API client, layout). Never runs predict; reads everything from the API |
-| `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`; the documentation, as in satellite-status: `overview.php` (for people), `docs.php` (Swagger UI), `openapi.php` serving `openapi.json` (the OpenAPI 3.0 contract, edited by hand), and `index.php` (JSON discovery document, also at `/api/`). `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
+| `api/v1/` | API served at `/api/v1/`: `passes.php`, `track.php`, `health.php`; the documentation, as in satellite-status: `overview.php` (for people), `docs.php` (Swagger UI), `openapi.php` serving `openapi.json` (the OpenAPI 3.0 contract, generated from `openapi_spec.php` by swagger-php; see [the convention](docs/agents/api-docs-convention.md)), and `index.php` (JSON discovery document, also at `/api/`). `lib/` holds the only code that runs predict (`predict.php`, via `spp_run()` in `input.php`) and the GP feed sync (`gpfeed.php`) |
 | `api/v1/predict/` | The predict engine's source: stock PREDICT 2.3.1, AMSAT's patches and the build script. See [its README](api/v1/predict/README.md) |
 | `api/v1/docker/` | Image-only files: the feed-sync job (`bin/feed-sync.php`), its `crontab`, the entrypoint, the Apache config |
 | `frontend/v1/banner.php`, `content/` | Site banner (see [below](#site-banner)) |
@@ -92,6 +92,18 @@ PREDICT_BIN=$PWD/tests/fixtures/fake-predict PREDICT_TLE=$PWD/tests/fixtures/pre
 SATELLITES_FILE=$PWD/tests/fixtures/satellites.json API_INTERNAL_URL=http://127.0.0.1:8081/api/v1 \
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8081 tests/router.php
 ```
+
+## API documentation
+
+The API serves its own documentation, set up as in satellite-status: [overview](https://predict.amsat.org/api/v1/overview.php), [Swagger UI](https://predict.amsat.org/api/v1/docs.php), the OpenAPI document (`/api/v1/openapi.php`) and a discovery document (`/api/v1/`). The OpenAPI document is generated, never edited by hand:
+
+```bash
+composer install       # once: swagger-php (dev only; nothing ships in the images)
+# edit api/v1/openapi_spec.php, then:
+composer openapi       # writes api/v1/openapi.json; commit both
+```
+
+CI fails if `openapi.json` doesn't match its source. Why, and the rest of the setup: [docs/agents/api-docs-convention.md](docs/agents/api-docs-convention.md).
 
 ## Testing
 

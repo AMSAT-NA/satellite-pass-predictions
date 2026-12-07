@@ -82,6 +82,43 @@ jobs:
             $moved = array_filter(array_intersect_key($feed, $old), fn($id, $n) => $old[$n] !== $id, ARRAY_FILTER_USE_BOTH);
             foreach ($moved as $n => $id) echo "  NORAD number differs: $n feed $id, dallas190 {$old[$n]}\n";'
 
+  # api/v1/openapi.json is generated from api/v1/openapi_spec.php by
+  # swagger-php and committed (docs/agents/api-docs-convention.md says why).
+  # Regenerate it and fail if the committed copy differs, so the served
+  # document can't drift from its source. Compares file contents (cmp),
+  # not git diff, which can see a stat-only change inside a container.
+  # On failure the generated file (and composer.lock, if missing) is
+  # uploaded as an artifact to commit.
+  openapi:
+    needs: php-version
+    runs-on: ubuntu-latest
+    container: php:${{ needs.php-version.outputs.php }}-cli
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install swagger-php
+        run: |
+          apt-get update -yqq
+          apt-get install -yqq --no-install-recommends git unzip
+          curl -sS https://getcomposer.org/installer | php -- --quiet
+          php composer.phar install --no-progress --no-interaction
+      - name: openapi.json is up to date with openapi_spec.php
+        run: |
+          cp api/v1/openapi.json /tmp/openapi.committed.json
+          php composer.phar run openapi
+          if ! cmp -s /tmp/openapi.committed.json api/v1/openapi.json; then
+            diff -u /tmp/openapi.committed.json api/v1/openapi.json | tee /tmp/openapi.diff || true
+            echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json (the generated file is in this run's openapi-generated artifact). Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+            exit 1
+          fi
+      - name: Keep the generated files
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-generated
+          path: |
+            api/v1/openapi.json
+            composer.lock
+
   tests:
     needs: php-version
     runs-on: ubuntu-latest

@@ -140,9 +140,13 @@ echo "\nAPI documentation (OpenAPI, Swagger UI, overview, discovery)\n";
 [$s, $hdrs, $b] = req("$api/openapi.php");
 $spec = json_decode($b, true);
 check('openapi.php: OpenAPI 3.0 JSON', $s === 200 && ($spec['openapi'] ?? '') === '3.0.3' && isset($spec['info']['version'], $spec['paths']), "status $s");
+require_once dirname(__DIR__) . '/api/v1/lib/version.php';
+check('openapi: version is API_VERSION (regenerate with composer openapi after a bump)', ($spec['info']['version'] ?? null) === API_VERSION, ($spec['info']['version'] ?? 'none') . ' vs ' . API_VERSION);
+[$s] = req("$api/openapi_spec.php");
+check('openapi_spec.php: the source is not served', $s === 404, "status $s");
 // Every endpoint script is documented; docs pages and the discovery document aren't endpoints.
 $scripts = array_map('basename', glob(dirname(__DIR__) . '/api/v1/*.php'));
-$undocumented = array_values(array_diff($scripts, array('index.php', 'docs.php', 'overview.php'),
+$undocumented = array_values(array_diff($scripts, array('index.php', 'docs.php', 'overview.php', 'openapi_spec.php'),
 	array_map(function ($p) { return ltrim($p, '/'); }, array_keys($spec['paths'] ?? array()))));
 check('openapi: every endpoint script is documented', $undocumented === array(), 'missing: ' . implode(', ', $undocumented));
 $missingFile = array_values(array_filter(array_keys($spec['paths'] ?? array()), function ($p) { return !is_file(dirname(__DIR__) . '/api/v1' . $p); }));
