@@ -87,7 +87,8 @@ from it, so a bump means regenerating. Note every bump in the CHANGELOG.
 ## Licensing when copying between repos
 
 satellite-status is Apache-2.0. Don't copy its code into a repository
-whose license can't take Apache-2.0 code (this one is GPL-2.0 until the
-MIT relicensing lands; `api/v1/predict/` stays GPL). Follow the structure
-and URLs, and write the code yourself. Swagger UI is loaded from a CDN at
+or folder whose license can't take Apache-2.0 code: here, `api/v1/predict/`
+is GPL-2.0-or-later (the rest of the app is MIT, but was GPL when the
+documentation was written). Follow the structure and URLs, and write the
+code yourself. Swagger UI is loaded from a CDN at
 run time, not copied in, so it needs nothing.

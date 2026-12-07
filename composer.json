@@ -2,7 +2,7 @@
     "name": "amsat/satellite-pass-predictions",
     "description": "AMSAT Online Satellite Pass Predictions Tool and API",
     "type": "project",
-    "license": "GPL-2.0-or-later",
+    "license": "MIT",
     "require-dev": {
         "zircote/swagger-php": "^5.8"
     },
