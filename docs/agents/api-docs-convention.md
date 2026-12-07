@@ -39,7 +39,10 @@ CI regenerates the document and **fails if the committed copy differs**.
 If you can't run Composer (an agent's sandbox without network access,
 say), push anyway: the failing `openapi` job uploads the generated
 `openapi.json`, and `composer.lock` if there isn't one yet, as the
-`openapi-generated` artifact. Commit those files unchanged.
+`openapi-generated` artifact. Commit those files unchanged. If the
+artifact can't be downloaded either, the job also prints both files to its
+log as a base64 tarball between `BEGIN-OPENAPI-GENERATED` and
+`END-OPENAPI-GENERATED`; the job shows the command to decode it.
 
 ### Why it must be generated
 

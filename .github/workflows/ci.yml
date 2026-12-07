@@ -110,6 +110,13 @@ jobs:
             echo "::error title=openapi.json is stale::Run 'composer openapi' and commit api/v1/openapi.json (the generated file is in this run's openapi-generated artifact). Diff: $(head -c 3000 /tmp/openapi.diff | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
             exit 1
           fi
+      - name: Print the generated files (for sandboxes that can't download artifacts)
+        if: failure()
+        run: |
+          # Decode with: sed -n '/^BEGIN-OPENAPI-GENERATED$/,/^END-OPENAPI-GENERATED$/p' job.log | sed '1d;$d' | cut -d' ' -f2- | base64 -d | tar xz
+          echo BEGIN-OPENAPI-GENERATED
+          tar cz api/v1/openapi.json $(test -f composer.lock && echo composer.lock) | base64 -w 76
+          echo END-OPENAPI-GENERATED
       - name: Keep the generated files
         if: failure()
         uses: actions/upload-artifact@v4
