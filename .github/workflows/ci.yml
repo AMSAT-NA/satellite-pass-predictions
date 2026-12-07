@@ -113,7 +113,7 @@ jobs:
       - name: Print the generated files (for sandboxes that can't download artifacts)
         if: failure()
         run: |
-          # Decode with: sed -n '/^BEGIN-OPENAPI-GENERATED$/,/^END-OPENAPI-GENERATED$/p' job.log | sed '1d;$d' | cut -d' ' -f2- | base64 -d | tar xz
+          # Decode the downloaded job log with: sed -n '/Z BEGIN-OPENAPI-GENERATED$/,/Z END-OPENAPI-GENERATED$/p' job.log | sed '1d;$d' | cut -d' ' -f2- | base64 -d | tar xz
           echo BEGIN-OPENAPI-GENERATED
           tar cz api/v1/openapi.json $(test -f composer.lock && echo composer.lock) | base64 -w 76
           echo END-OPENAPI-GENERATED
