@@ -1,7 +1,7 @@
 ---
 type: Checklist
 title: New Repository Checklist
-description: Settings to turn on when an AMSAT-NA repository is created or migrated, that a dependabot.yml can't turn on by itself, starting with Dependabot security updates.
+description: Settings to turn on when an AMSAT-NA repository is created or migrated, that files can't turn on by themselves (Dependabot security updates, secret scanning, push protection), plus the CodeQL workflow.
 tags: [github, security, dependabot, process, agents]
 timestamp: 2026-12-07T00:00:00Z
 ---
@@ -42,6 +42,30 @@ gh api -X PUT repos/AMSAT-NA/REPO/automated-security-fixes
 # check: {"enabled": true, ...}
 gh api repos/AMSAT-NA/REPO/automated-security-fixes
 ```
+
+## Secret scanning and push protection
+
+Free on public repositories, and also a setting. In **Settings → Advanced
+Security → Secret Protection**, enable **Secret scanning** and **Push
+protection**. Or, as an admin:
+
+```sh
+gh api -X PATCH repos/AMSAT-NA/REPO --input - <<'JSON'
+{"security_and_analysis": {
+  "secret_scanning": {"status": "enabled"},
+  "secret_scanning_push_protection": {"status": "enabled"}}}
+JSON
+```
+
+## Code scanning (CodeQL)
+
+Code scanning comes from a file, `.github/workflows/codeql.yml`, copied
+from the template in amsat-it-infra (`templates/repo-security/codeql.yml`).
+Leave CodeQL **default setup** off in the settings: GitHub rejects the
+workflow's uploads while it's on. Here it covers `actions` and the
+frontend JavaScript; CodeQL has no PHP support. The org standard for all
+of these settings is
+[REPO-SECURITY.md](https://github.com/AMSAT-NA/amsat-it-infra/blob/main/docs/agents/REPO-SECURITY.md).
 
 ## Also for a new repository
 
