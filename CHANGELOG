@@ -119,3 +119,11 @@ Earlier:
       CHANGELOG entries. docs/agents/new-repo-checklist.md reminds
       whoever sets up a repository to turn on Dependabot security
       updates, which is a setting, not a file. (PR #12)
+
+2026-12-12:
+    - Code scanning: CodeQL checks the frontend JavaScript and the
+      GitHub Actions workflows on every PR, on main and weekly; results
+      appear on the PR and under Security > Code scanning. PHP isn't
+      covered (CodeQL doesn't support it). new-repo-checklist.md adds
+      secret scanning, push protection and CodeQL. No app change.
+      (PR #20)
