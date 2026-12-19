@@ -89,7 +89,7 @@ header('Content-Type: text/html; charset=utf-8');
 
 <h3 id="caching">Cache, don't poll</h3>
 <p>
-	Predictions only change when the orbital elements are refreshed, twice a day (about 00:41 and 12:41 UTC).
+	Predictions only change when the orbital elements are refreshed, twice a day (about 00:11 and 12:11 UTC, shortly after AMSAT publishes new elements).
 	Between refreshes the same request gives the same answer, so:
 </p>
 <ul>

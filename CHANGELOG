@@ -133,3 +133,9 @@ Earlier:
       comment) instead of tags, so a moved or compromised tag can't change
       what our workflows run. Dependabot keeps the pins current. Follows
       the AMSAT-NA repository security standard. No app change. (PR #21)
+
+2026-12-19:
+    - Elements are fetched from the AMSAT GP feed at 00:11 and 12:11 UTC,
+      a few minutes after AMSAT publishes new ones (by 00:00 and 12:00),
+      instead of 00:41 and 12:41, which came just before the old publish
+      time and left predictions about 13 hours behind. (PR #25)

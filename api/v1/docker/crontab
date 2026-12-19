@@ -2,5 +2,8 @@
 # and docker-entrypoint.sh). Times are UTC.
 #
 # Satellite list and Keplerian elements from the AMSAT GP feed, twice a
-# day (dallas190's TLE job ran at 00:18 and 12:18).
-41 0,12 * * * php /opt/satellite-pass-predictions/bin/feed-sync.php
+# day. gpdata publishes new files by 00:00 and 12:00 UTC (its update runs
+# at 11:46 and 23:46), so fetch a few minutes after, off the hour.
+# (dallas190's TLE job ran at 00:18 and 12:18; 00:41/12:41 until
+# 2026-12-19 came just before gpdata's old 01:15/13:15 bulletins.)
+11 0,12 * * * php /opt/satellite-pass-predictions/bin/feed-sync.php
