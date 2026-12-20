@@ -23,7 +23,7 @@ AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes fo
 
 ## Satellite list and elements
 
-**Source:** the **AMSAT GP feed**, at the address in the `GPDATA_FEED_URL` repository variable (currently `https://newark192.amsat.org/gpdata/current/daily-bulletin.json`). satellite-status reads its NORAD numbers from the same feed. It's a JSON list of GP records in OMM format; each record has a name (`AMSAT_NAME`), a NORAD number and the orbital elements.
+**Source:** the **AMSAT GP feed**, at the address in the `GPDATA_FEED_URL` repository variable (currently `https://orbdata.amsat.org/gpdata/current/daily-bulletin.json`, served by [AMSAT-NA/gpdata](https://github.com/AMSAT-NA/gpdata)). satellite-status reads its NORAD numbers from the same feed. It's a JSON list of GP records in OMM format; each record has a name (`AMSAT_NAME`), a NORAD number and the orbital elements.
 
 The API container keeps both files predict needs current from it. The sync:
 - runs at container start and then twice a day (supercronic, `api/v1/docker/crontab`)
