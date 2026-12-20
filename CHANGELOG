@@ -139,3 +139,9 @@ Earlier:
       a few minutes after AMSAT publishes new ones (by 00:00 and 12:00),
       instead of 00:41 and 12:41, which came just before the old publish
       time and left predictions about 13 hours behind. (PR #25)
+
+TBD:
+    - The AMSAT GP feed moved from newark192.amsat.org to
+      orbdata.amsat.org (AMSAT-NA/gpdata). The README and .env.example
+      name the new address; production follows the GPDATA_FEED_URL
+      repository variable. No code change.
