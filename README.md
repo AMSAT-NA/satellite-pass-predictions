@@ -1,8 +1,8 @@
 # satellite-pass-predictions
 
-AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API ([documentation](https://predict.amsat.org/api/v1/overview.php), [Swagger UI](https://predict.amsat.org/api/v1/docs.php)). Live today at <https://www.amsat.org/track/>; moving to <https://predict.amsat.org>.
+AMSAT Online Satellite Pass Predictions Tool: pages that list upcoming passes for a location and draw a satellite's current ground track, plus a JSON API ([documentation](https://predict.amsat.org/api/v1/overview.php), [Swagger UI](https://predict.amsat.org/api/v1/docs.php)). Live at <https://predict.amsat.org>; the old address, <https://www.amsat.org/track/>, redirects there.
 
-> **Status:** running since 2026-12-01 at <https://predict.amsat.org> (track.amsat.org until 2026-12-06), not yet in production: two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. www.amsat.org/track still runs the old code on dallas190 until the cutover; see the [to-do list](#to-do-dockerized-deployment-on-azure193).
+> **Status:** running since 2026-12-01 at <https://predict.amsat.org> (track.amsat.org until 2026-12-06): two containers on azure193 following [satellite-status](https://github.com/AMSAT-NA/satellite-status), deployed by this repo's CD, with the predict engine built from source. Since 2026-12-17 a Cloudflare redirect sends www.amsat.org/track there, and the old code on dallas190 was retired on 2026-12-21 (#11); see the [to-do list](#to-do-dockerized-deployment-on-azure193).
 
 ## Repository structure
 
@@ -143,7 +143,7 @@ Done (#2):
 - [x] predict engine built from source in the API image: stock 2.3.1 plus Joe Fitzgerald's (KM1P) patch, recovered from dallas190 and verified against `predict-ptw8` ([details](api/v1/predict/README.md)). `predict-ptw7` was an earlier build of the same source
 - [x] Tests, CI, Dockerfiles, local and production compose files, CD workflow
 
-Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 5.
+Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. All done (2026-12-21).
 
 1. **Check the engine against dallas190** (once, any time)
    - [x] Run the same `-p` and `-f` commands (same elements file, time and location) in the container and with `predict-ptw8` on dallas190, and compare the output. Done 2026-12-04 with [`tools/compare-engine.sh`](tools/compare-engine.sh): identical output
@@ -159,9 +159,9 @@ Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. Still open: 5.
    - [x] CD pushes both images, writes `.env` and the compose file to `/opt/services/satellite-pass-predictions/`, starts the stack, and checks `https://predict.amsat.org/api/v1/health.php` reports this commit (first deploy 2026-12-01, commit 4f12d4a)
    - [x] Check the pages and the API on predict.amsat.org; Uptime Kuma monitor on `https://predict.amsat.org/api/v1/health.php`
 5. **Cutover from www.amsat.org/track** (tracked in #11)
-   - [ ] Check dallas190's access logs for outside users of `passes.php`, and check they follow redirects
-   - [ ] Cloudflare redirect rule: `www.amsat.org/track/*` → `https://predict.amsat.org/${1}` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
-   - [ ] Watch for a few days, then disable `/track` on dallas190 and remove its copy, and the `predict-ptw*` binaries and tlemgr steps if nothing else uses them
+   - [x] Check dallas190's access logs for outside users of `passes.php` (2026-12-06): 12 calls since 2026-11-08, all from browsers or crawlers, no scripts or apps
+   - [x] Cloudflare redirect rule *Satellite Pass Predictions Redirect* (2026-12-17): `www.amsat.org/track` and `/track/*` → the same path on `https://predict.amsat.org` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
+   - [x] Watch for a few days (re-tested 2026-12-21), then retire the dallas190 copy: moved aside on 2026-12-21, to be deleted after about a week, and tlemgr no longer generates `track/objects.php`. tlemgr itself and `/var/amsat` stay on dallas190 for now, because tlemgr still publishes AMSAT's public TLE files (amsat-it-infra dallas190 inventory)
 
 ## Changelog and acknowledgments
 

@@ -73,7 +73,7 @@ header('Content-Type: text/html; charset=utf-8');
 	<tr><td>Usage guidelines</td><td><a href="#usage">Read before building on this API</a></td></tr>
 </table>
 <p>
-	The API was at <code>https://www.amsat.org/track/api/v1/</code>. At the cutover, that address redirects here
+	The API was at <code>https://www.amsat.org/track/api/v1/</code>. Since 2026-12-17, that address redirects here
 	(301, same path without <code>/track</code>, query string kept), so existing clients keep working if they follow redirects.
 </p>
 
