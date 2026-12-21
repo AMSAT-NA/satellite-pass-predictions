@@ -7,6 +7,8 @@
 #   -f (track):  one line per minute for the requested span,
 #                latitude i % 90, west longitude i*2 % 360
 # If the file named by $FAKE_PREDICT_MODE contains "empty", prints nothing.
+# If it contains "graze", a -p call starting within 2 minutes of now gets a
+# pass that never rises (elevations all 0); later calls get the normal pass.
 if [ -n "$FAKE_PREDICT_LOG" ]; then
   { printf 'CALL'; for a in "$@"; do printf ' [%s]' "$a"; done; echo; } >> "$FAKE_PREDICT_LOG"
 fi
@@ -23,8 +25,13 @@ while [ $# -gt 0 ]; do
 done
 [ -z "$start" ] && start=$(date +%s)
 if [ "$mode" = p ]; then
+  els="0 20 45 20 0"
+  if [ -n "$FAKE_PREDICT_MODE" ] && [ -f "$FAKE_PREDICT_MODE" ] && grep -q graze "$FAKE_PREDICT_MODE" \
+     && [ $((start - $(date +%s))) -lt 120 ]; then
+    els="0 0 0 0 0"
+  fi
   i=0
-  for el in 0 20 45 20 0; do
+  for el in $els; do
     t=$((start + 300 + i * 60))
     echo "$t $(date -u -d @$t '+%a %d%b%y %H:%M:%S') $el $((100 + i * 30)) 0 0"
     i=$((i + 1))

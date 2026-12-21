@@ -44,7 +44,10 @@ function spp_predict_passes($norad, $latN, $lonW, $altM, $count)
 
 	$passes = array();
 	$start = time();
-	$failsafe = $count;	// don't loop forever on passes that never rise above 0 degrees
+	// Grazing passes (peak below 1 degree) are skipped and don't count, but
+	// stop after this many so a satellite that never rises can't loop forever.
+	// Not tied to $count: with count=1 a single grazer would return nothing.
+	$failsafe = 20;
 	while ($count--) {
 		$results = spp_run(array(PREDICT_BIN, '-t', PREDICT_TLE, '-q', $qth, '-p', $id, $start), PREDICT_TIMEOUT);
 		if ($results === false)
