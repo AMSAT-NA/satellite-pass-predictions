@@ -156,4 +156,4 @@ Earlier:
       under it redirect (301) to the same path on predict.amsat.org,
       query string kept, so old links and API clients keep working. The
       old copy on dallas190 was retired on 2026-12-21. The README, its
-      to-do list and the API overview say so. (Issue #11, PR #NN)
+      to-do list and the API overview say so. (Issue #11, PR #29)
