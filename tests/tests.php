@@ -103,6 +103,16 @@ check('passes when predict returns nothing: 200 []', $s === 200 && $b === '[]', 
 check('track when predict returns nothing: 503', $s === 503 && isset(json_decode($b, true)['error']), "status $s");
 unlink($mode);
 
+// The next pass only grazes the horizon: it's skipped and the one after is
+// returned, also when a single pass is asked for.
+file_put_contents($mode, 'graze');
+reset_calls();
+[$s, , $b] = req("$api/passes.php" . q(array('location' => 'FN42', 'object' => 'ISS', 'count' => '1')));
+$p = json_decode($b, true);
+check('passes count=1 skips a grazing pass', $s === 200 && is_array($p) && count($p) === 1 && ($p[0]['max_elevation'] ?? 0) == 45 && count(calls()) === 2,
+	"status $s body " . substr($b, 0, 200) . ' calls ' . count(calls()));
+unlink($mode);
+
 reset_calls();
 [$s, , $b] = req("$api/track.php" . q(array('object' => 'ISS')));
 $t = json_decode($b, true);

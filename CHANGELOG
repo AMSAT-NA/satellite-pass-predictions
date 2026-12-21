@@ -140,8 +140,15 @@ Earlier:
       instead of 00:41 and 12:41, which came just before the old publish
       time and left predictions about 13 hours behind. (PR #25)
 
-TBD:
+2026-12-20:
     - The AMSAT GP feed moved from newark192.amsat.org to
       orbdata.amsat.org (AMSAT-NA/gpdata). The README and .env.example
       name the new address; production follows the GPDATA_FEED_URL
-      repository variable. No code change.
+      repository variable. No code change. (PR #26)
+
+TBD:
+    - Asking for passes with count=1 no longer returns nothing when the
+      next pass only grazes the horizon (peaks below 1 degree): that pass
+      is skipped and the next real one is returned, as already happened
+      for larger counts. Up to 20 grazing passes are skipped
+      before giving up.
