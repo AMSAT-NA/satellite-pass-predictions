@@ -146,9 +146,14 @@ Earlier:
       name the new address; production follows the GPDATA_FEED_URL
       repository variable. No code change. (PR #26)
 
-TBD:
+2026-12-21:
     - Asking for passes with count=1 no longer returns nothing when the
       next pass only grazes the horizon (peaks below 1 degree): that pass
       is skipped and the next real one is returned, as already happened
       for larger counts. Up to 20 grazing passes are skipped
-      before giving up.
+      before giving up. (PR #28)
+    - Cutover done: since 2026-12-17 www.amsat.org/track and everything
+      under it redirect (301) to the same path on predict.amsat.org,
+      query string kept, so old links and API clients keep working. The
+      old copy on dallas190 was retired on 2026-12-21. The README, its
+      to-do list and the API overview say so. (Issue #11, PR #NN)
