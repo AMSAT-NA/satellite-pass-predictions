@@ -60,12 +60,13 @@ JSON
 ## Code scanning (CodeQL)
 
 Code scanning comes from a file, `.github/workflows/codeql.yml`, copied
-from the template in amsat-it-infra (`templates/repo-security/codeql.yml`).
+from the template in the AMSAT IT Internal repo
+(`templates/repo-security/codeql.yml`).
 Leave CodeQL **default setup** off in the settings: GitHub rejects the
 workflow's uploads while it's on. Here it covers `actions` and the
 frontend JavaScript; CodeQL has no PHP support. The org standard for all
-of these settings is
-[REPO-SECURITY.md](https://github.com/AMSAT-NA/amsat-it-infra/blob/main/docs/agents/REPO-SECURITY.md).
+of these settings is `docs/agents/REPO-SECURITY.md` in the AMSAT IT
+Internal repo.
 
 ## Also for a new repository
 

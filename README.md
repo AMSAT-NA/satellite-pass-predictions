@@ -147,11 +147,11 @@ Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. All done (2026
 
 1. **Check the engine against dallas190** (once, any time)
    - [x] Run the same `-p` and `-f` commands (same elements file, time and location) in the container and with `predict-ptw8` on dallas190, and compare the output. Done 2026-12-04 with [`tools/compare-engine.sh`](tools/compare-engine.sh): identical output
-2. **amsat-it-infra**
+2. **AMSAT IT Internal repo**
    - [x] DNS: `track` CNAME to `azure193.amsat.org`, proxied, in `terraform/resources/servers/azure193/dns.tf`, like `status`
    - [x] Document the service on azure193: this repo's CD owns `/opt/services/satellite-pass-predictions/`, so the infra deploy must not touch it
 3. **Azure, and this repository's settings** (same names and values as satellite-status)
-   - [x] Federated credential `satellite-pass-predictions-main` on the `amsat-github-acr-push` app registration (amsat-it-infra `docs/runbooks/add-oidc-repo.md`; the subject includes the org and repo IDs)
+   - [x] Federated credential `satellite-pass-predictions-main` on the `amsat-github-acr-push` app registration (AMSAT IT Internal repo, `docs/runbooks/add-oidc-repo.md`; the subject includes the org and repo IDs)
    - [x] Variables: `AZURE_ACR_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ACR_NAME`, `HOST_ADDRESS`, `HOST_USER`, plus `GPDATA_FEED_URL` (set). Any that are already organization variables need nothing. Optional: `STORE_URL`
    - [x] Secrets: `HOST_DEPLOY_KEY`, `AZURE_ACR_CLIENT_SECRET`
    - [x] `GPDATA_FEED_URL`
@@ -161,7 +161,7 @@ Items 1–4 were the first deploy (2026-12-01); 5 is the cutover. All done (2026
 5. **Cutover from www.amsat.org/track** (tracked in #11)
    - [x] Check dallas190's access logs for outside users of `passes.php` (2026-12-06): 12 calls since 2026-11-08, all from browsers or crawlers, no scripts or apps
    - [x] Cloudflare redirect rule *Satellite Pass Predictions Redirect* (2026-12-17): `www.amsat.org/track` and `/track/*` → the same path on `https://predict.amsat.org` (301), keeping the query string. Old links and API calls keep working: `/track/satloc.php?…` → `/satloc.php?…`, `/track/api/v1/passes.php?…` → `/api/v1/passes.php?…`
-   - [x] Watch for a few days (re-tested 2026-12-21), then retire the dallas190 copy: moved aside on 2026-12-21, to be deleted after about a week, and tlemgr no longer generates `track/objects.php`. tlemgr itself and `/var/amsat` stay on dallas190 for now, because tlemgr still publishes AMSAT's public TLE files (amsat-it-infra dallas190 inventory)
+   - [x] Watch for a few days (re-tested 2026-12-21), then retire the dallas190 copy: moved aside on 2026-12-21, to be deleted after about a week, and tlemgr no longer generates `track/objects.php`. tlemgr itself and `/var/amsat` stay on dallas190 for now, because tlemgr still publishes AMSAT's public TLE files (see the dallas190 inventory in the AMSAT IT Internal repo)
 
 ## Changelog and acknowledgments
 
