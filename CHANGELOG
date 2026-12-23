@@ -157,3 +157,8 @@ Earlier:
       query string kept, so old links and API clients keep working. The
       old copy on dallas190 was retired on 2026-12-21. The README, its
       to-do list and the API overview say so. (Issue #11, PR #29)
+
+2026-12-22:
+    - The README, agent docs and workflow comments no longer name or link
+      a private repository that outside readers can't open; they say
+      "AMSAT IT Internal repo" instead. No app change. (PR #30)
