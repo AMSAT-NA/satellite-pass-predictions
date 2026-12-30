@@ -5,7 +5,7 @@
 # ── predict engine ───────────────────────────────────────────────────────
 # Stock KD2BD PREDICT 2.3.1 plus AMSAT's patches (predict/), compiled on
 # the same base image so the libraries match at run time.
-FROM php:8.6-apache@sha256:2d32fba858407e43fb6693f2c90054dede2f4277c74380910c4482f4091491ac AS predict
+FROM php:8.6-apache@sha256:e3165d36189834070b41574d388dbd831cc5ecfefe0e925e2bcc49dfdf42fca5 AS predict
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc libc6-dev libncurses-dev libasound2-dev patch \
     && rm -rf /var/lib/apt/lists/*
@@ -13,7 +13,7 @@ COPY predict/ /src/predict/
 RUN /src/predict/build.sh /usr/local/bin/predict-ptw
 
 # ── API ─────────────────────────────────────────────────────────────────
-FROM php:8.6-apache@sha256:2d32fba858407e43fb6693f2c90054dede2f4277c74380910c4482f4091491ac
+FROM php:8.6-apache@sha256:e3165d36189834070b41574d388dbd831cc5ecfefe0e925e2bcc49dfdf42fca5
 
 # curl for supercronic's download; ncurses and ALSA are predict's
 # run-time libraries.
